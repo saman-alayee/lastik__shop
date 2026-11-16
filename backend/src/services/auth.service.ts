@@ -376,6 +376,17 @@ export class AuthService {
       role: user.role as UserRole,
     });
 
+    // Welcome SMS to user + alert to main admin — never delay login response.
+    void smsService
+      .notifySuccessfulLogin({
+        phone: user.phone,
+        firstName: user.firstName,
+        lastName: user.lastName,
+      })
+      .catch((error) => {
+        console.error('Login SMS hook failed:', error instanceof Error ? error.message : error);
+      });
+
     return {
       token,
       user: {

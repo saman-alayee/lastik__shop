@@ -98,7 +98,7 @@ onBeforeUnmount(() => {
   position: relative;
   min-height: 38vh;
   overflow: hidden;
-  background: #0f172a;
+  background: transparent;
 }
 
 @media (min-width: 900px) {
@@ -133,8 +133,7 @@ onBeforeUnmount(() => {
 
 .auth-gate__veil {
   background:
-    linear-gradient(180deg, rgba(2, 6, 23, 0.15) 0%, rgba(2, 6, 23, 0.55) 45%, rgba(2, 6, 23, 0.88) 100%),
-    linear-gradient(90deg, rgba(220, 38, 38, 0.2), transparent 42%);
+    linear-gradient(180deg, rgba(2, 6, 23, 0.05) 0%, rgba(2, 6, 23, 0.28) 55%, rgba(2, 6, 23, 0.62) 100%);
 }
 
 .auth-gate__scan {

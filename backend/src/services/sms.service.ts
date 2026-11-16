@@ -29,6 +29,8 @@ interface FarazSmsResponse {
 }
 
 export class SmsService {
+  private cachedMeliSender: string | null | undefined;
+
   private usesMeliPayamak(): boolean {
     return config.sms.provider === 'melipayamak';
   }
@@ -40,6 +42,67 @@ export class SmsService {
     }
     const { apiKey, lineNumber } = config.sms.farazsms;
     return Boolean(apiKey && lineNumber);
+  }
+
+  /** Dedicated/shared sender line — env first, then panel GetUserNumbers. */
+  private async resolveMeliSender(): Promise<string> {
+    const configured = config.sms.melipayamak.sender.trim();
+    if (configured) return configured;
+
+    if (this.cachedMeliSender !== undefined) {
+      if (!this.cachedMeliSender) {
+        throw new AppError(503, 'شماره خط پیامک تنظیم نشده است', 'SMS_NOT_CONFIGURED');
+      }
+      return this.cachedMeliSender;
+    }
+
+    try {
+      const { username } = config.sms.melipayamak;
+      const credential = this.meliCredential();
+      const response = await fetch('https://rest.payamak-panel.com/api/SendSMS/GetUserNumbers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ username, password: credential || '' }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as {
+        Value?: string;
+        Data?: Array<{ Number?: string; number?: string } | string>;
+        MyBase?: { Value?: string };
+      };
+      const fromData = (payload.Data || [])
+        .map((row) => (typeof row === 'string' ? row : row.Number || row.number || ''))
+        .map((value) => String(value).replace(/\D/g, ''))
+        .find((digits) => digits.length >= 10);
+      const fromValue = String(payload.Value || payload.MyBase?.Value || '').match(/0?\d{10,14}/)?.[0];
+      this.cachedMeliSender = fromData
+        ? fromData.startsWith('0')
+          ? fromData
+          : `0${fromData.replace(/^98/, '')}`
+        : fromValue || null;
+    } catch (error) {
+      console.error('Melipayamak GetUserNumbers failed:', error instanceof Error ? error.message : error);
+      this.cachedMeliSender = null;
+    }
+
+    if (!this.cachedMeliSender) {
+      throw new AppError(503, 'شماره خط پیامک تنظیم نشده است', 'SMS_NOT_CONFIGURED');
+    }
+    return this.cachedMeliSender;
+  }
+
+  /** Plain-text SMS via Melipayamak REST SendSMS (docs: SendSimpleSMS2). */
+  private async sendMeliSimple(recipient: string, text: string): Promise<void> {
+    const from = await this.resolveMeliSender();
+    const body = text.trim();
+    if (!body) {
+      throw new AppError(400, 'متن پیامک خالی است', 'SMS_SEND_FAILED');
+    }
+    await this.postMeli('SendSMS', {
+      from,
+      to: this.formatRecipient(recipient),
+      text: body,
+      isflash: 'false',
+    });
   }
 
   /**
@@ -268,19 +331,64 @@ export class SmsService {
 
   /** Fixed OTP text from SendOtp: «کد تایید شما Code: {code}». */
   private async sendMeliOtp(recipient: string, otpCode: string): Promise<void> {
-    const { sender } = config.sms.melipayamak;
-    if (!sender) {
-      throw new AppError(503, 'شماره خط پیامک تنظیم نشده است', 'SMS_NOT_CONFIGURED');
-    }
+    const from = await this.resolveMeliSender();
     const code = otpCode.replace(/\D/g, '');
     if (!code) {
       throw new AppError(400, 'کد تأیید نامعتبر است', 'SMS_SEND_FAILED');
     }
     await this.postMeli('SendOtp', {
-      from: sender,
+      from,
       to: this.formatRecipient(recipient),
       code,
     });
+  }
+
+  /**
+   * After successful login: welcome SMS to the user + alert to shop admin(s).
+   * Never blocks login — failures are logged only.
+   */
+  async notifySuccessfulLogin(input: {
+    phone: string;
+    firstName?: string | null;
+    lastName?: string | null;
+  }): Promise<void> {
+    if (!this.isConfigured()) return;
+
+    const displayName =
+      [input.firstName, input.lastName].filter(Boolean).join(' ').trim() || 'کاربر';
+    const userPhone = this.formatRecipient(input.phone);
+    const userText = `${displayName} عزیز، ورود شما به ${SITE_NAME} با موفقیت انجام شد.`;
+    const adminText = `ورود به ${SITE_NAME}\nکاربر: ${displayName}\nموبایل: ${userPhone}`;
+
+    const adminTargets = Array.from(
+      new Set(
+        [
+          ...config.sms.melipayamak.adminPhones,
+          ...config.adminPhones,
+        ]
+          .map((phone) => this.formatRecipient(phone))
+          .filter(Boolean)
+      )
+    ).filter((phone) => phone !== userPhone);
+
+    try {
+      if (this.usesMeliPayamak()) {
+        await this.sendMeliSimple(userPhone, userText);
+        await Promise.all(
+          adminTargets.map((phone) => this.sendMeliSimple(phone, adminText).catch((error) => {
+            console.error('Login admin SMS failed:', phone, error instanceof Error ? error.message : error);
+          }))
+        );
+        return;
+      }
+
+      await this.sendSimpleText(userPhone, userText);
+      if (adminTargets.length) {
+        await this.broadcast(adminTargets, adminText);
+      }
+    } catch (error) {
+      console.error('Login SMS notify failed:', error instanceof Error ? error.message : error);
+    }
   }
 
   /** Customer + shop manager SMS after a paid order, using the old shop patterns. */
@@ -501,13 +609,23 @@ export class SmsService {
   /** Broadcast message to multiple recipients. */
   async broadcast(recipients: string[], message: string): Promise<{ queued: number }> {
     const formatted = recipients.map((r) => this.formatRecipient(r));
-    if (this.usesMeliPayamak()) {
-      throw new AppError(400, 'خط خدماتی ملی‌پیامک فقط الگوی سفارش را می‌فرستد', 'SMS_PATTERN_ONLY');
-    }
 
     if (!this.isConfigured()) {
       console.log(`📱 [SMS stub] Broadcast to ${formatted.length}: ${message.slice(0, 80)}`);
       return { queued: formatted.length };
+    }
+
+    if (this.usesMeliPayamak()) {
+      let queued = 0;
+      for (const phone of formatted) {
+        try {
+          await this.sendMeliSimple(phone, message);
+          queued += 1;
+        } catch (error) {
+          console.error('Melipayamak broadcast failed:', phone, error instanceof Error ? error.message : error);
+        }
+      }
+      return { queued };
     }
 
     const { lineNumber, numberFormat } = config.sms.farazsms;
