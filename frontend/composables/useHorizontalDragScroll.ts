@@ -1,7 +1,7 @@
 /**
- * Horizontal scroll by mouse drag (desktop) and native finger swipe (mobile).
- * Mouse wheel does not move the strip — vertical page scroll stays normal.
- * Native image/link drag is blocked so desktop dragging works over products.
+ * Horizontal scroll by pointer drag (mouse + touch).
+ * Vertical page scroll stays when the gesture is mostly vertical.
+ * Native image/link drag is blocked so dragging works over cards.
  */
 export function useHorizontalDragScroll(containerRef: Ref<HTMLElement | null>) {
   const isDragging = ref(false);
@@ -34,7 +34,8 @@ export function useHorizontalDragScroll(containerRef: Ref<HTMLElement | null>) {
   function bindWindowPointer() {
     if (windowBound) return;
     windowBound = true;
-    window.addEventListener('pointermove', onPointerMove);
+    // passive:false so horizontal drag can call preventDefault on touch.
+    window.addEventListener('pointermove', onPointerMove, { passive: false });
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerCancel);
   }
@@ -50,8 +51,6 @@ export function useHorizontalDragScroll(containerRef: Ref<HTMLElement | null>) {
   function onPointerDown(event: PointerEvent) {
     const el = containerRef.value;
     if (!el || event.button !== 0 || shouldIgnoreDragStart(event.target)) return;
-    // Touch keeps native horizontal pan / vertical page scroll.
-    if (event.pointerType === 'touch') return;
 
     pendingPointer = true;
     isDragging.value = false;
@@ -73,6 +72,7 @@ export function useHorizontalDragScroll(containerRef: Ref<HTMLElement | null>) {
     if (!isDragging.value) {
       const threshold = dragThreshold(event.pointerType);
       if (Math.abs(deltaX) <= threshold && Math.abs(deltaY) <= threshold) return;
+      // Keep vertical page scroll when the gesture is clearly vertical.
       if (Math.abs(deltaY) > Math.abs(deltaX)) {
         abortPending();
         return;
@@ -87,10 +87,9 @@ export function useHorizontalDragScroll(containerRef: Ref<HTMLElement | null>) {
       el.classList.add('is-dragging');
     }
 
-    if (event.pointerType === 'mouse') {
-      event.preventDefault();
-    }
-
+    // Mouse + touch: drive scrollLeft ourselves so strips work even when
+    // nested overflow / image drag / snap would block native pan.
+    event.preventDefault();
     el.scrollLeft = startScrollLeft - deltaX;
   }
 

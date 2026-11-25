@@ -15,11 +15,13 @@ const yearQuery = computed(() => {
   return Number.isFinite(n) && n > 0 ? n : null;
 });
 
+const PAGE_SIZE = 24;
 const model = ref<VehicleModel | null>(null);
 const products = ref<Product[]>([]);
 const pagination = ref<Pagination | null>(null);
 const loading = ref(true);
 const productsLoading = ref(false);
+const currentPage = ref(1);
 
 /** خالی = همه سایزهای سازگار خودرو */
 const selectedSizeId = ref('');
@@ -75,13 +77,15 @@ let productsLoadId = 0;
 
 async function loadProducts() {
   const requestId = ++productsLoadId;
+  const routePage = Number(route.query.page);
+  currentPage.value = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
   productsLoading.value = true;
   try {
     const params = new URLSearchParams({
       make: makeSlug.value,
       model: modelSlug.value,
-      limit: '24',
-      page: '1',
+      limit: String(PAGE_SIZE),
+      page: String(currentPage.value),
     });
     if (trimSlug.value) params.set('trim', trimSlug.value);
     if (yearQuery.value) params.set('year', String(yearQuery.value));
@@ -93,6 +97,7 @@ async function loadProducts() {
     if (requestId !== productsLoadId) return;
     products.value = data.products ?? [];
     pagination.value = data.pagination ?? null;
+    if (pagination.value?.page) currentPage.value = pagination.value.page;
   } catch {
     if (requestId !== productsLoadId) return;
     products.value = [];
@@ -109,16 +114,29 @@ async function loadPage() {
 
 function selectSize(sizeId: string) {
   selectedSizeId.value = sizeId;
+  currentPage.value = 1;
   const query = { ...route.query } as Record<string, string | string[] | undefined>;
   if (sizeId) query.sizeId = sizeId;
   else delete query.sizeId;
   delete query.tireSizeId;
+  delete query.page;
   void router.replace({ query });
   void loadProducts();
 }
 
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  const query = { ...route.query } as Record<string, string | string[] | undefined>;
+  if (page > 1) query.page = String(page);
+  else delete query.page;
+  void router.replace({ query });
+  void loadProducts();
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 onMounted(loadPage);
-watch([makeSlug, modelSlug, trimSlug, yearQuery], loadPage);
+watch([makeSlug, modelSlug, trimSlug, yearQuery, () => route.query.page], loadPage);
 
 const pageTitle = computed(() => {
   if (!model.value) return 'خودرو';
@@ -184,6 +202,12 @@ usePageSeo(() => ({
 
       <LoadingSpinner :show="productsLoading" />
       <ProductCardList v-if="!productsLoading" :products="products" />
+
+      <AppPagination
+        v-if="!productsLoading && products.length"
+        :pagination="pagination"
+        @update:page="goToPage"
+      />
 
       <EmptyCatalogScene
         v-if="!productsLoading && !products.length"

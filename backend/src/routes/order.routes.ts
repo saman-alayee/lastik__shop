@@ -104,7 +104,34 @@ router.get(
   authenticate,
   asyncHandler(async (req, res) => {
     const page = req.query.page ? parseInt(req.query.page as string) : 1;
-    const orders = await orderService.getUserOrders(req.user!.userId, page);
+    const limit = Math.min(
+      Math.max(req.query.limit ? parseInt(req.query.limit as string) : 10, 1),
+      50
+    );
+    const statusRaw = typeof req.query.status === 'string' ? req.query.status : '';
+    const statusFilter =
+      statusRaw === 'PREPARING'
+        ? (['NEW', 'REVIEWING', 'PREPARING', 'SHIPPED'] as (
+            | 'NEW'
+            | 'REVIEWING'
+            | 'PREPARING'
+            | 'SHIPPED'
+            | 'DELIVERED'
+            | 'CANCELLED'
+          )[])
+        : statusRaw === 'NEW' ||
+            statusRaw === 'REVIEWING' ||
+            statusRaw === 'SHIPPED' ||
+            statusRaw === 'DELIVERED' ||
+            statusRaw === 'CANCELLED'
+          ? statusRaw
+          : undefined;
+    const orders = await orderService.getUserOrders(
+      req.user!.userId,
+      page,
+      limit,
+      statusFilter
+    );
     successResponse(res, orders);
   })
 );

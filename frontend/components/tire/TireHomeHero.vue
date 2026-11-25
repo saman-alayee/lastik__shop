@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SITE_NAME, SITE_TAGLINE } from '~/constants/site';
+import { SITE_LOGO_FULL_DARK, SITE_NAME, SITE_TAGLINE } from '~/constants/site';
 
 defineProps<{
   brands?: string[];
@@ -7,16 +7,16 @@ defineProps<{
 
 const slides = [
   {
-    src: '/images/tire/hero-car.jpg',
-    alt: 'لاستیک سواری خودرو',
-  },
-  {
-    src: '/images/tire/hero-truck.jpg',
-    alt: 'لاستیک کامیون و سنگین',
-  },
-  {
     src: '/images/tire/hero-stock.jpg',
     alt: 'انبار لاستیک آماده ارسال',
+  },
+  {
+    src: '/images/tire/hero-slide-2.jpg',
+    alt: 'قفسه انبار لاستیک',
+  },
+  {
+    src: '/images/products/nexen/catalog-05.jpg',
+    alt: 'آج لاستیک نو روی خودرو',
   },
 ] as const;
 
@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
 <template>
   <section
     ref="heroRef"
-    class="tire-home-hero relative isolate min-h-[100svh] overflow-hidden bg-slate-950"
+    class="tire-home-hero relative isolate min-h-[68svh] overflow-hidden bg-slate-950 md:min-h-[72svh]"
   >
     <div class="absolute inset-0">
       <img
@@ -91,27 +91,23 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <div class="relative z-10 mx-auto flex min-h-[100svh] max-w-store flex-col items-center justify-end px-4 pb-10 pt-28 md:justify-center md:pb-16 md:pt-24">
+    <div class="relative z-10 mx-auto flex min-h-[68svh] max-w-store flex-col items-center justify-end px-4 pb-8 pt-24 md:min-h-[72svh] md:justify-center md:pb-12 md:pt-20">
       <div class="hero-copy w-full max-w-2xl text-center text-white">
-        <div class="inline-flex items-center justify-center gap-3">
+        <div class="inline-flex items-center justify-center">
           <img
-            src="/logo.svg"
+            :src="SITE_LOGO_FULL_DARK"
             :alt="SITE_NAME"
-            class="h-14 w-14 rounded-full bg-white/95 p-1.5 shadow-lg md:h-16 md:w-16"
-            width="64"
-            height="64"
+            class="h-16 w-auto max-w-[16rem] object-contain drop-shadow-lg md:h-20 md:max-w-[20rem]"
+            width="320"
+            height="110"
           />
-          <div class="text-start">
-            <p class="text-[11px] font-semibold tracking-[0.18em] text-red-300 md:text-xs">TIRE SPECIALIST</p>
-            <h1 class="text-4xl font-black tracking-tight md:text-5xl">{{ SITE_NAME }}</h1>
-          </div>
         </div>
-        <p class="mx-auto mt-4 max-w-lg text-sm leading-7 text-white/85 md:text-base">
+        <p class="mx-auto mt-3 max-w-lg text-sm leading-6 text-white/85 md:text-[15px]">
           {{ SITE_TAGLINE }} — انتخاب بر اساس خودرو یا سایز، با قیمت شفاف.
         </p>
       </div>
 
-      <div class="hero-search mt-7 w-full max-w-4xl">
+      <div class="hero-search mt-5 w-full max-w-4xl">
         <TireSearchWidget variant="hero" />
       </div>
     </div>

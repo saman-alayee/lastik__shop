@@ -48,7 +48,16 @@ export function useApi() {
 
     if (!response.ok) {
       const fieldError = Array.isArray(data.errors) ? data.errors[0]?.message : undefined;
-      throw new Error(fieldError || data.message || 'خطایی رخ داد');
+      const err = new Error(fieldError || data.message || 'خطایی رخ داد') as Error & {
+        code?: string;
+        retryAfter?: number;
+        status?: number;
+      };
+      err.code = (data as { code?: string }).code;
+      err.status = response.status;
+      const retryAfter = Number((data as { retryAfter?: number }).retryAfter);
+      if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfter = retryAfter;
+      throw err;
     }
 
     // Save session ID from cart responses

@@ -95,7 +95,7 @@ const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/+$/, 
 usePageSeo({
   title: `${SITE_NAME} | خرید لاستیک خودرو`,
   description: SITE_DESCRIPTION,
-  image: '/images/tire/hero-car.jpg',
+  image: '/images/tire/hero-stock.jpg',
   jsonLd: [
     {
       '@context': 'https://schema.org',
@@ -115,7 +115,7 @@ usePageSeo({
       name: SITE_NAME,
       description: SITE_DESCRIPTION,
       url: siteUrl,
-      image: `${siteUrl}/images/tire/hero-car.jpg`,
+      image: `${siteUrl}/images/tire/hero-stock.jpg`,
       address: {
         '@type': 'PostalAddress',
         addressCountry: 'IR',

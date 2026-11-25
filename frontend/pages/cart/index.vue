@@ -115,56 +115,56 @@ useHead({
 </script>
 
 <template>
-  <div class="bg-surface-muted pb-36 md:pb-12">
-    <div class="mx-auto max-w-[1100px] px-4 py-6 md:py-10">
-      <div class="mb-6 flex items-end justify-between gap-3">
+  <div class="cart-page ui-page pb-36 md:pb-12">
+    <div class="ui-frame py-6 md:py-10">
+      <header class="ui-head mb-6">
         <div>
-          <p class="text-xs tracking-wide text-primary-700">{{ SITE_NAME }}</p>
-          <h1 class="mt-1 text-2xl font-bold text-[#3c322b]">سبد خرید</h1>
-          <p v-if="!cartStore.loading && !cartStore.isEmpty" class="mt-1 text-sm text-gray-500">
+          <p class="cart-page__eyebrow">{{ SITE_NAME }}</p>
+          <h1 class="ui-title cart-page__title">سبد خرید</h1>
+          <p v-if="!cartStore.loading && !cartStore.isEmpty" class="ui-subtitle">
             {{ pieceLabel }} برای تسویه آماده است
           </p>
         </div>
         <button
           v-if="!cartStore.loading && cartStore.items.length > 1"
           type="button"
-          class="text-sm text-gray-500 underline-offset-4 hover:text-[#ef394e] hover:underline disabled:opacity-50"
+          class="ui-link cart-page__clear"
           :disabled="clearing"
           @click="clearCart"
         >
           حذف همه
         </button>
-      </div>
+      </header>
 
       <LoadingSpinner :show="cartStore.loading && cartStore.isEmpty" />
-      <p v-if="actionError" class="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-600">{{ actionError }}</p>
+      <AppAlertBanner v-if="actionError" :message="actionError" class="mb-4" />
 
-      <div v-if="!cartStore.isEmpty" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <TransitionGroup name="cart-piece" tag="div" class="overflow-hidden rounded-3xl bg-white shadow-card">
+      <div v-if="!cartStore.isEmpty" class="cart-layout">
+        <TransitionGroup name="cart-piece" tag="div" class="ui-panel ui-panel--flush cart-list">
           <article
             v-for="item in cartStore.items"
             :key="item.id"
-            class="flex gap-3 border-b border-[#f0ebe8] p-3 last:border-b-0 sm:gap-4 sm:p-4"
-            :class="busyId === item.productId ? 'opacity-60' : ''"
+            class="cart-item"
+            :class="{ 'is-busy': busyId === item.productId }"
           >
-            <NuxtLink :to="`/products/${item.slug}`" class="shrink-0">
+            <NuxtLink :to="`/products/${item.slug}`" class="cart-item__media">
               <img
                 :src="getProductImage(item.image)"
                 :alt="item.name"
-                class="h-[132px] w-[100px] rounded-2xl object-cover sm:h-[168px] sm:w-[126px]"
+                width="126"
+                height="168"
+                loading="lazy"
               />
             </NuxtLink>
 
-            <div class="flex min-w-0 flex-1 flex-col">
-              <div class="flex items-start justify-between gap-2">
-                <NuxtLink :to="`/products/${item.slug}`" class="min-w-0">
-                  <h2 class="line-clamp-2 text-sm font-bold leading-6 text-[#3c322b] sm:text-base">
-                    {{ item.name }}
-                  </h2>
+            <div class="cart-item__body">
+              <div class="cart-item__top">
+                <NuxtLink :to="`/products/${item.slug}`" class="cart-item__name">
+                  {{ item.name }}
                 </NuxtLink>
                 <button
                   type="button"
-                  class="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 text-xs text-[#ef394e] hover:bg-red-50 disabled:opacity-50"
+                  class="cart-item__remove"
                   :aria-label="`حذف ${item.name}`"
                   :disabled="busyId === item.productId"
                   @click="removeItem(item.productId)"
@@ -174,31 +174,31 @@ useHead({
                 </button>
               </div>
 
-              <div class="mt-2 flex flex-wrap items-baseline gap-2">
-                <span class="text-sm font-bold text-gray-900">{{ formatPrice(item.effectivePrice) }}</span>
+              <div class="cart-item__price-row">
+                <span class="cart-item__price">{{ formatPrice(item.effectivePrice) }}</span>
                 <span
                   v-if="hasDiscount(item.price, item.effectivePrice)"
-                  class="text-xs text-gray-400 line-through"
+                  class="cart-item__old"
                 >
                   {{ formatPrice(item.price) }}
                 </span>
               </div>
 
-              <div class="mt-auto flex items-center justify-between gap-3 pt-3">
-                <div class="inline-flex items-center rounded-full border border-[#e7e1de] bg-[#faf8f7]">
+              <div class="cart-item__actions">
+                <div class="cart-qty" role="group" :aria-label="`تعداد ${item.name}`">
                   <button
                     type="button"
-                    class="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-white disabled:opacity-40"
+                    class="cart-qty__btn"
                     :disabled="busyId === item.productId || item.quantity <= 1"
                     aria-label="کم کردن تعداد"
                     @click="changeQuantity(item.productId, item.quantity - 1)"
                   >
                     <AppIcon name="lucide:minus" size="sm" />
                   </button>
-                  <span class="w-6 text-center text-sm font-bold">{{ toPersianDigits(item.quantity) }}</span>
+                  <span class="cart-qty__value">{{ toPersianDigits(item.quantity) }}</span>
                   <button
                     type="button"
-                    class="flex h-10 w-10 items-center justify-center rounded-full text-gray-700 hover:bg-white disabled:opacity-40"
+                    class="cart-qty__btn"
                     :disabled="busyId === item.productId || item.quantity >= item.stock"
                     aria-label="زیاد کردن تعداد"
                     @click="changeQuantity(item.productId, item.quantity + 1)"
@@ -206,38 +206,39 @@ useHead({
                     <AppIcon name="lucide:plus" size="sm" />
                   </button>
                 </div>
-                <p class="text-sm font-bold text-[#3c322b]">
-                  {{ formatPrice(item.subtotal) }}
-                </p>
+                <p class="cart-item__subtotal">{{ formatPrice(item.subtotal) }}</p>
               </div>
             </div>
           </article>
         </TransitionGroup>
 
-        <aside class="rounded-3xl bg-white p-5 shadow-card lg:sticky lg:top-24">
-          <h2 class="text-base font-bold text-[#3c322b]">خلاصه سفارش</h2>
-          <dl class="mt-4 space-y-3 text-sm">
-            <div class="flex items-center justify-between text-gray-600">
+        <aside class="ui-panel cart-summary lg:sticky lg:top-24">
+          <h2 class="ui-title ui-title--accent">خلاصه سفارش</h2>
+          <dl class="cart-summary__rows">
+            <div class="cart-summary__row">
               <dt>تعداد</dt>
               <dd>{{ pieceLabel }}</dd>
             </div>
-            <div v-if="discountAmount" class="flex items-center justify-between text-green-700">
+            <div v-if="discountAmount" class="cart-summary__row is-discount">
               <dt>تخفیف {{ applied?.code }}</dt>
               <dd>- {{ formatPrice(discountAmount) }}</dd>
             </div>
-            <div class="flex items-center justify-between border-t border-[#f0ebe8] pt-3 text-base font-bold text-[#3c322b]">
+            <div class="cart-summary__row is-total">
               <dt>مبلغ قابل پرداخت</dt>
               <dd>{{ formatPrice(payable(cartStore.totalPrice)) }}</dd>
             </div>
           </dl>
-          <div class="mt-4">
+
+          <div class="cart-summary__coupon">
             <CouponCodeField :subtotal="cartStore.totalPrice" />
           </div>
-          <p class="mt-4 text-sm font-medium text-[#3c322b]">هزینه ارسال</p>
-          <p class="mt-1 text-xs leading-6 text-gray-500">{{ nationwideHint }}</p>
-          <p class="mt-2 text-xs leading-6 text-gray-500">
+
+          <p class="cart-summary__label">هزینه ارسال</p>
+          <p class="ui-subtitle">{{ nationwideHint }}</p>
+          <p class="ui-subtitle mt-2">
             سبد خرید {{ toPersianDigits(cartHoldMinutes) }} دقیقه نگه داشته می‌شود.
           </p>
+
           <button type="button" class="btn-primary btn-action mt-5 hidden w-full lg:inline-flex" @click="continueCheckout">
             ادامه و ثبت سفارش
           </button>
@@ -250,7 +251,7 @@ useHead({
       <EmptyCatalogScene
         v-else-if="!cartStore.loading"
         variant="cart"
-        class="shadow-card"
+        class="ui-card"
       >
         <NuxtLink to="/shop" class="btn-primary btn-action px-8">
           رفتن به فروشگاه
@@ -258,21 +259,20 @@ useHead({
       </EmptyCatalogScene>
     </div>
 
-    <section v-if="!cartStore.isEmpty && suggestedProducts.length" class="mt-8 bg-white py-8">
-      <HomeSection title="پیشنهاد مکمل" to="/shop" link-label="فروشگاه" />
+    <section v-if="!cartStore.isEmpty && (suggestedProducts.length || suggestionsLoading)" class="cart-suggest">
+      <div class="ui-frame">
+        <HomeSection title="پیشنهاد مکمل" to="/shop" link-label="فروشگاه" />
+      </div>
       <ProductCardList :products="suggestedProducts" layout="strip" />
     </section>
 
-    <div
-      v-if="!cartStore.isEmpty"
-      class="fixed inset-x-0 bottom-16 z-40 border-t border-[#f0ebe8] bg-white/95 px-4 py-3 backdrop-blur lg:hidden"
-    >
-      <div class="mx-auto flex max-w-lg items-center gap-3">
+    <div v-if="!cartStore.isEmpty" class="cart-mobile-bar lg:hidden">
+      <div class="cart-mobile-bar__inner">
         <div class="min-w-0">
-          <p class="text-xs text-gray-500">قابل پرداخت</p>
-          <p class="truncate text-sm font-bold text-[#3c322b]">{{ formatPrice(payable(cartStore.totalPrice)) }}</p>
+          <p class="cart-mobile-bar__label">قابل پرداخت</p>
+          <p class="cart-mobile-bar__total">{{ formatPrice(payable(cartStore.totalPrice)) }}</p>
         </div>
-        <button type="button" class="btn-primary inline-flex h-12 flex-1 items-center justify-center rounded-xl text-sm font-bold" @click="continueCheckout">
+        <button type="button" class="btn-primary cart-mobile-bar__pay" @click="continueCheckout">
           ادامه و ثبت سفارش
         </button>
       </div>
@@ -281,6 +281,289 @@ useHead({
 </template>
 
 <style scoped>
+.cart-page__eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgb(var(--color-text-muted));
+}
+
+.cart-page__title {
+  margin-top: 0.2rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.cart-page__clear:disabled {
+  opacity: 0.45;
+}
+
+.cart-layout {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.cart-list {
+  background: rgb(var(--color-surface));
+}
+
+.cart-item {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.95rem;
+  border-bottom: 1px solid rgb(var(--color-border));
+  transition: opacity 0.15s ease;
+}
+
+.cart-item:last-child {
+  border-bottom: 0;
+}
+
+.cart-item.is-busy {
+  opacity: 0.55;
+}
+
+.cart-item__media {
+  flex-shrink: 0;
+  width: 5.75rem;
+  height: 7.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface-muted));
+}
+
+.cart-item__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cart-item__body {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.cart-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cart-item__name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.55;
+  color: rgb(var(--color-text));
+  text-decoration: none;
+}
+
+.cart-item__name:hover {
+  color: rgb(var(--color-accent-600));
+}
+
+.cart-item__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.3rem 0.55rem;
+  background: transparent;
+  color: rgb(var(--color-danger));
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.cart-item__remove:hover {
+  background: rgb(var(--color-accent-500) / 0.08);
+}
+
+.cart-item__remove:disabled {
+  opacity: 0.45;
+}
+
+.cart-item__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin-top: 0.45rem;
+}
+
+.cart-item__price {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.cart-item__old {
+  font-size: 0.74rem;
+  color: rgb(var(--color-text-muted));
+  text-decoration: line-through;
+}
+
+.cart-item__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.cart-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: 999px;
+  background: rgb(var(--color-surface-muted));
+}
+
+.cart-qty__btn {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--color-text));
+}
+
+.cart-qty__btn:hover:not(:disabled) {
+  background: rgb(var(--color-surface));
+}
+
+.cart-qty__btn:disabled {
+  opacity: 0.35;
+}
+
+.cart-qty__value {
+  width: 1.5rem;
+  text-align: center;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.cart-item__subtotal {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: rgb(var(--color-text));
+}
+
+.cart-summary__rows {
+  margin: 1rem 0 0;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.cart-summary__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.cart-summary__row dd {
+  margin: 0;
+  font-weight: 700;
+  color: rgb(var(--color-text));
+}
+
+.cart-summary__row.is-discount,
+.cart-summary__row.is-discount dd {
+  color: rgb(var(--color-success));
+}
+
+.cart-summary__row.is-total {
+  margin-top: 0.15rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(var(--color-border));
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.cart-summary__row.is-total dd {
+  font-weight: 900;
+}
+
+.cart-summary__coupon {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed rgb(var(--color-border));
+}
+
+.cart-summary__label {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.cart-suggest {
+  margin-top: 1.5rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface));
+}
+
+.cart-mobile-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 4rem;
+  z-index: 40;
+  border-top: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface) / 0.96);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-float);
+  padding: 0.75rem 1rem calc(env(safe-area-inset-bottom) + 0.75rem);
+}
+
+.cart-mobile-bar__inner {
+  max-width: var(--frame-max);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cart-mobile-bar__label {
+  margin: 0;
+  font-size: 0.7rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.cart-mobile-bar__total {
+  margin: 0.1rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: rgb(var(--color-text));
+}
+
+.cart-mobile-bar__pay {
+  flex: 1;
+  min-height: 3rem;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
 .cart-piece-leave-active {
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
@@ -288,5 +571,28 @@ useHead({
 .cart-piece-leave-to {
   opacity: 0;
   transform: translateX(-16px);
+}
+
+@media (min-width: 640px) {
+  .cart-item {
+    gap: 1rem;
+    padding: 1.05rem 1.15rem;
+  }
+
+  .cart-item__media {
+    width: 7.5rem;
+    height: 9.75rem;
+  }
+
+  .cart-item__name {
+    font-size: 0.98rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cart-layout {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 1.15rem;
+  }
 }
 </style>

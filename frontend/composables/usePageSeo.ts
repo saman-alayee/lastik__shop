@@ -11,7 +11,7 @@ type PageSeoInput = {
 
 function absolutize(siteUrl: string, value?: string | null) {
   const base = String(siteUrl || '').replace(/\/+$/, '');
-  if (!value) return `${base}/logo.svg`;
+  if (!value) return `${base}/logo.png`;
   if (/^https?:\/\//i.test(value)) return value;
   return `${base}${value.startsWith('/') ? value : `/${value}`}`;
 }

@@ -439,21 +439,33 @@ export class OrderService {
     };
   }
 
-  async getUserOrders(userId: string, page = 1, limit = 10) {
+  async getUserOrders(
+    userId: string,
+    page = 1,
+    limit = 10,
+    status?: OrderStatus | OrderStatus[]
+  ) {
+    const where: Prisma.OrderWhereInput = { userId };
+    if (Array.isArray(status) && status.length) {
+      where.status = { in: status };
+    } else if (typeof status === 'string' && status) {
+      where.status = status;
+    }
+
     const [orders, total] = await Promise.all([
       prisma.order.findMany({
-        where: { userId },
+        where,
         include: { items: true },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
       }),
-      prisma.order.count({ where: { userId } }),
+      prisma.order.count({ where }),
     ]);
 
     return {
       orders: orders.map(this.formatOrder),
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) || 1 },
     };
   }
 

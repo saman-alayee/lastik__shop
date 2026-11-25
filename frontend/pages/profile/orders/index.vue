@@ -10,8 +10,12 @@ const api = useApi();
 const { formatPrice, formatShortDate, toPersianDigits } = useFormat();
 const isTireStore = STORE_MODE === 'tire';
 
+const PAGE_SIZE = 10;
 const route = useRoute();
+const router = useRouter();
 const orders = ref<Order[]>([]);
+const pagination = ref<Pagination | null>(null);
+const currentPage = ref(1);
 const loading = ref(true);
 
 const allowedStatuses = new Set<OrderStatus>([
@@ -40,22 +44,25 @@ const statusFilters: { value: OrderStatus | ''; label: string }[] = [
   { value: 'CANCELLED', label: ORDER_STATUS_LABELS.CANCELLED },
 ];
 
-const filteredOrders = computed(() => {
-  if (!statusFilter.value) return orders.value;
-  if (statusFilter.value === 'PREPARING') {
-    return orders.value.filter((o) =>
-      ['NEW', 'REVIEWING', 'PREPARING', 'SHIPPED'].includes(o.status)
-    );
-  }
-  return orders.value.filter((o) => o.status === statusFilter.value);
-});
-
 watch(
-  () => route.query.status,
-  (value) => {
-    statusFilter.value = readStatusFilter(value);
+  () => [route.query.status, route.query.page],
+  () => {
+    statusFilter.value = readStatusFilter(route.query.status);
+    void loadOrders();
   }
 );
+
+function onStatusChange(value: string | number) {
+  const next = readStatusFilter(value);
+  statusFilter.value = next;
+  currentPage.value = 1;
+  void router.replace({
+    path: route.path,
+    query: {
+      ...(next ? { status: next } : {}),
+    },
+  });
+}
 
 function orderRingCount(order: Order) {
   return (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
@@ -73,17 +80,42 @@ function orderPackSummary(order: Order) {
   return unique.slice(0, 2).join(' · ');
 }
 
-onMounted(loadOrders);
-
 async function loadOrders() {
   loading.value = true;
+  const routePage = Number(route.query.page);
+  currentPage.value = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
   try {
-    const ordersResult = await api.get<{ orders: Order[]; pagination: Pagination }>('/orders?limit=50');
+    const params = new URLSearchParams({
+      limit: String(PAGE_SIZE),
+      page: String(currentPage.value),
+    });
+    if (statusFilter.value) params.set('status', statusFilter.value);
+    const ordersResult = await api.get<{ orders: Order[]; pagination: Pagination }>(
+      `/orders?${params}`
+    );
     orders.value = ordersResult.data.orders;
+    pagination.value = ordersResult.data.pagination ?? null;
+    if (pagination.value?.page) currentPage.value = pagination.value.page;
   } finally {
     loading.value = false;
   }
 }
+
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  void router.replace({
+    path: route.path,
+    query: {
+      ...route.query,
+      ...(page > 1 ? { page: String(page) } : { page: undefined }),
+    },
+  });
+  void loadOrders();
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+onMounted(loadOrders);
 
 useHead({ title: `سفارش‌های من - ${SITE_NAME}` });
 </script>
@@ -100,18 +132,19 @@ useHead({ title: `سفارش‌های من - ${SITE_NAME}` });
       <label class="orders-filter-field">
         <span>وضعیت سفارش</span>
         <AppSelect
-          v-model="statusFilter"
+          :model-value="statusFilter"
           :options="statusFilters"
           placeholder="همه وضعیت‌ها"
           size="sm"
+          @update:model-value="onStatusChange"
         />
       </label>
 
       <LoadingSpinner :show="loading" />
 
-      <div v-if="!loading && filteredOrders.length" class="orders-list">
+      <div v-if="!loading && orders.length" class="orders-list">
       <NuxtLink
-        v-for="order in filteredOrders"
+        v-for="order in orders"
         :key="order.id"
         :to="`/profile/orders/${order.id}`"
         class="order-card group"
@@ -151,6 +184,12 @@ useHead({ title: `سفارش‌های من - ${SITE_NAME}` });
         </div>
       </NuxtLink>
       </div>
+
+      <AppPagination
+        v-if="!loading && orders.length"
+        :pagination="pagination"
+        @update:page="goToPage"
+      />
 
       <EmptyState v-else-if="!loading" message="سفارشی یافت نشد" />
     </div>

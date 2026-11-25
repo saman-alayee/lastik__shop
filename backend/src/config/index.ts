@@ -24,6 +24,8 @@ export const config = {
   },
   otp: {
     expiresMinutes: parseInt(process.env.OTP_EXPIRES_MINUTES || '5', 10),
+    /** Minimum seconds between OTP SMS requests for the same phone. */
+    resendCooldownSeconds: parseInt(process.env.OTP_RESEND_COOLDOWN_SECONDS || '120', 10),
     devMode: process.env.OTP_DEV_MODE === 'true',
   },
   frontendUrl: process.env.FRONTEND_URL || 'http://127.0.0.1:3000',

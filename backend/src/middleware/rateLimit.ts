@@ -49,9 +49,15 @@ export const authLimiter = rateLimit({
 });
 
 export const otpLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: isDev ? 100 : 5,
-  message: { success: false, message: 'لطفاً یک دقیقه صبر کنید و دوباره کد بخواهید' },
+  /** Align with per-phone OTP cooldown (~2 minutes). */
+  windowMs: 2 * 60 * 1000,
+  max: isDev ? 100 : 3,
+  message: {
+    success: false,
+    message: 'لطفاً دو دقیقه صبر کنید و دوباره کد بخواهید',
+    code: 'OTP_RATE_LIMIT',
+    retryAfter: 120,
+  },
   standardHeaders: true,
   legacyHeaders: false,
   skip: () => isDev,

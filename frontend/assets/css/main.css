@@ -255,6 +255,81 @@
     color: rgb(var(--color-text));
   }
 
+  /* Form controls — shared storefront UI kit */
+  .ui-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: rgb(var(--color-text-muted));
+  }
+
+  .ui-input {
+    width: 100%;
+    min-height: 2.85rem;
+    appearance: none;
+    border-radius: var(--radius-md);
+    border: 1px solid rgb(var(--color-border));
+    background: rgb(var(--color-surface-muted));
+    color: rgb(var(--color-text));
+    padding: 0.65rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    outline: none;
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .ui-input::placeholder {
+    color: rgb(var(--color-text-muted) / 0.75);
+    font-weight: 500;
+  }
+
+  .ui-input:hover:not(:disabled) {
+    border-color: rgb(var(--color-border-strong));
+  }
+
+  .ui-input:focus {
+    border-color: rgb(var(--color-accent-400));
+    background: rgb(var(--color-surface));
+    box-shadow: 0 0 0 3px rgb(var(--color-accent-500) / 0.12);
+  }
+
+  .ui-input.is-invalid,
+  .ui-input.input-invalid {
+    border-color: rgb(var(--color-danger));
+    background: #fff7f7;
+  }
+
+  .ui-input.is-invalid:focus,
+  .ui-input.input-invalid:focus {
+    box-shadow: 0 0 0 3px rgb(var(--color-danger) / 0.12);
+  }
+
+  .ui-input:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  textarea.ui-input {
+    min-height: 5.25rem;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .ui-input-wrap {
+    min-width: 0;
+  }
+
+  .ui-input-hint {
+    margin: 0.4rem 0.1rem 0;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: rgb(var(--color-text-muted));
+  }
+
   .ui-pill-btn {
     display: inline-flex;
     align-items: center;

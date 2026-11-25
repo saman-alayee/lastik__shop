@@ -48,12 +48,15 @@ export default defineNuxtConfig({
       '/images/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
       '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
       '/logo.png': { headers: { 'cache-control': 'public, max-age=604800' } },
+      '/logo-*.png': { headers: { 'cache-control': 'public, max-age=604800' } },
+      '/favicon.ico': { headers: { 'cache-control': 'public, max-age=604800' } },
+      '/apple-touch-icon.png': { headers: { 'cache-control': 'public, max-age=604800' } },
       '/pwa-*.png': { headers: { 'cache-control': 'public, max-age=604800' } },
       '/sitemap.xml': { headers: { 'cache-control': 'public, max-age=3600' } },
       '/robots.txt': { headers: { 'cache-control': 'public, max-age=3600' } },
     },
     devProxy: {
-      '/uploads': { target: 'http://127.0.0.1:3001/uploads', changeOrigin: true },
+      '/uploads': { target: 'http://127.0.0.1:3011/uploads', changeOrigin: true },
     },
   },
 
@@ -87,9 +90,11 @@ export default defineNuxtConfig({
         },
       ],
       link: [
-        { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
-        { rel: 'apple-touch-icon', href: '/logo.svg' },
-        { rel: 'preload', as: 'image', href: '/images/tire/hero-warehouse.jpg', fetchpriority: 'high' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '48x48', href: '/favicon-48.png' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
+        { rel: 'preload', as: 'image', href: '/images/tire/hero-stock.jpg', fetchpriority: 'high' },
       ],
     },
   },
@@ -121,8 +126,9 @@ export default defineNuxtConfig({
     public: {
       // Local: set NUXT_PUBLIC_API_BASE in .env (http://localhost:3001/api)
       // Production: usually /api behind nginx
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:3001/api',
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+      // Production: set NUXT_PUBLIC_API_BASE=/api and NUXT_PUBLIC_SITE_URL=https://domain
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || '',
       /** فقط با `NUXT_PUBLIC_FORCE_DEMO_CATALOG=true` کاتالوگ نمایشی روشن می‌شود؛ پیش‌فرض = محصولات واقعی API */
       forceDemoCatalog: process.env.NUXT_PUBLIC_FORCE_DEMO_CATALOG === 'true',
     },
@@ -132,7 +138,7 @@ export default defineNuxtConfig({
     server: {
       proxy: {
         '/api': {
-          target: 'http://localhost:3001',
+          target: 'http://127.0.0.1:3011',
           changeOrigin: true,
         },
       },
@@ -143,10 +149,10 @@ export default defineNuxtConfig({
     registerType: 'autoUpdate',
     manifest: {
       id: '/',
-      name: 'لاستیک‌شاپ | فروشگاه تخصصی لاستیک',
-      short_name: 'لاستیک‌شاپ',
+      name: 'لاستیک بازار | فروشگاه تخصصی لاستیک',
+      short_name: 'لاستیک بازار',
       description: 'خرید آنلاین لاستیک خودرو با جستجوی تخصصی بر اساس خودرو و سایز',
-      theme_color: '#dc2626',
+      theme_color: '#111111',
       background_color: '#f8fafc',
       display: 'standalone',
       orientation: 'portrait',
@@ -174,8 +180,9 @@ export default defineNuxtConfig({
         /^\/checkout(\/|$)/,
         /^\/maintenance(\/|$)/,
       ],
-      globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
-      maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+      // Skip huge media folders; icons/fonts/js/css are enough for offline shell.
+      globPatterns: ['**/*.{js,css,html,ico,woff2}', 'pwa-*.png', 'favicon*.png', 'logo-icon.png', 'apple-touch-icon.png'],
+      maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       cleanupOutdatedCaches: true,
       clientsClaim: true,
       runtimeCaching: [

@@ -37,8 +37,11 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 function isAllowedCorsOrigin(origin: string | undefined): boolean {
   if (!origin) return true;
   if (config.corsOrigins.includes(origin)) return true;
-  // Nuxt dev/preview may use ports 3000–3010, 8049, etc.
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  // Dev only: Nuxt may use ports 3000–3010, 8049, etc.
+  if (config.nodeEnv !== 'production') {
+    return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
+  }
+  return false;
 }
 
 app.use(
@@ -108,12 +111,26 @@ function assertProductionSecurity() {
   if (config.nodeEnv !== 'production') return;
 
   const secret = config.jwt.secret || '';
-  if (!secret || secret === 'dev-secret' || secret.length < 32) {
+  if (!secret || secret === 'dev-secret' || secret.length < 32 || secret.includes('change-in-production')) {
     console.error('JWT_SECRET must be a strong random value (32+ chars) in production');
     process.exit(1);
   }
   if (config.otp.devMode) {
     console.error('OTP_DEV_MODE must be false in production');
+    process.exit(1);
+  }
+  if (!config.corsOrigins.length || config.corsOrigins.some((o) => o.includes('localhost') || o.includes('127.0.0.1'))) {
+    console.warn('WARNING: CORS_ORIGIN still points at localhost — set your real HTTPS domain.');
+  }
+  if ((config.zibal.merchant || '').toLowerCase() === 'zibal') {
+    console.warn('WARNING: ZIBAL_MERCHANT=zibal is sandbox mode — replace with your real merchant for live payments.');
+  }
+  if (config.databaseUrl.startsWith('mysql://')) {
+    // preferred for multi-instance production
+  } else if (config.databaseUrl.startsWith('file:')) {
+    console.warn('WARNING: Using SQLite file DB in production — fine for single-node; migrate to MySQL when scaling.');
+  } else {
+    console.error('Production DATABASE_URL must be mysql://... or file:...');
     process.exit(1);
   }
 }

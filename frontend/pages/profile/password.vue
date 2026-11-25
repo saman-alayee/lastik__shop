@@ -6,6 +6,7 @@ definePageMeta({ layout: 'profile', middleware: 'auth' });
 
 const authStore = useAuthStore();
 const api = useApi();
+const { resendClock, canResend, startResendTimer, applyCooldownFromError } = useOtpResendTimer();
 
 type Mode = 'set' | 'change' | 'otp';
 
@@ -52,6 +53,7 @@ function switchToDefault() {
 }
 
 async function sendOtp() {
+  if (!canResend.value) return;
   error.value = '';
   loading.value = true;
   try {
@@ -60,8 +62,10 @@ async function sendOtp() {
     await authStore.sendOtp(phone);
     otpSent.value = true;
     success.value = 'کد تأیید ارسال شد';
+    startResendTimer();
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : 'خطا در ارسال کد';
+    applyCooldownFromError(e);
   } finally {
     loading.value = false;
   }
@@ -159,10 +163,12 @@ useHead({ title: `رمز عبور - ${SITE_NAME}` });
             v-if="!otpSent"
             type="button"
             class="btn-secondary w-full"
-            :disabled="loading"
+            :disabled="loading || !canResend"
             @click="sendOtp"
           >
-            {{ loading ? 'در حال ارسال...' : 'ارسال کد تأیید' }}
+            <template v-if="loading">در حال ارسال...</template>
+            <template v-else-if="!canResend">ارسال مجدد تا {{ resendClock }}</template>
+            <template v-else>ارسال کد تأیید</template>
           </button>
           <template v-else>
             <div>
@@ -177,8 +183,14 @@ useHead({ title: `رمز عبور - ${SITE_NAME}` });
                 dir="ltr"
               />
             </div>
-            <button type="button" class="text-xs text-primary-600" @click="sendOtp">
-              ارسال مجدد کد
+            <button
+              type="button"
+              class="text-xs font-semibold text-primary-600 disabled:cursor-not-allowed disabled:opacity-50"
+              :disabled="loading || !canResend"
+              @click="sendOtp"
+            >
+              <template v-if="!canResend">ارسال مجدد تا {{ resendClock }}</template>
+              <template v-else>ارسال مجدد کد</template>
             </button>
           </template>
           <button type="button" class="text-xs text-gray-500" @click="switchToDefault">

@@ -63,13 +63,8 @@ const { data: categories } = await useAsyncData('all-categories', async () => {
 const products = ref<Product[]>([]);
 const listPagination = ref<Pagination | null>(null);
 const loading = ref(true);
-const loadingMore = ref(false);
+const currentPage = ref(1);
 let productsRequestId = 0;
-
-const hasMore = computed(() => {
-  const page = listPagination.value;
-  return !!page && page.page < page.totalPages;
-});
 
 function applyClientFilter(list: Product[]) {
   let next = list;
@@ -82,27 +77,38 @@ function applyClientFilter(list: Product[]) {
   return next;
 }
 
-function syncQuery() {
+function syncQuery(resetPage = true) {
+  if (resetPage) currentPage.value = 1;
   navigateTo(
     {
       path: route.path,
       query: {
         ...(listingFilter.value === 'all' ? {} : { filter: listingFilter.value }),
         sort: sort.value,
+        ...(currentPage.value > 1 ? { page: String(currentPage.value) } : {}),
       },
     },
     { replace: true }
   );
 }
 
-async function loadProducts(nextPage = 1, append = false) {
-  const requestId = append ? productsRequestId : ++productsRequestId;
+async function loadProducts(nextPage = 1) {
+  const requestId = ++productsRequestId;
   const demoCat = catalogDemo.demoCategory(slug.value);
   if (catalogDemo.forceDemo.value && demoCat) {
     if (requestId !== productsRequestId) return;
     const demo = applyClientFilter(catalogDemo.demoProductsByCategory(slug.value));
-    products.value = demo;
-    listPagination.value = { page: 1, limit: PAGE_SIZE, total: demo.length, totalPages: 1 };
+    const totalPages = Math.max(1, Math.ceil(demo.length / PAGE_SIZE));
+    const safePage = Math.min(Math.max(nextPage, 1), totalPages);
+    const start = (safePage - 1) * PAGE_SIZE;
+    products.value = demo.slice(start, start + PAGE_SIZE);
+    listPagination.value = {
+      page: safePage,
+      limit: PAGE_SIZE,
+      total: demo.length,
+      totalPages,
+    };
+    currentPage.value = safePage;
     return;
   }
 
@@ -122,14 +128,13 @@ async function loadProducts(nextPage = 1, append = false) {
       `/products?${params}`
     );
     if (requestId !== productsRequestId) return;
-    products.value = append ? [...products.value, ...(data.products ?? [])] : (data.products ?? []);
+    products.value = data.products ?? [];
     listPagination.value = data.pagination ?? null;
+    if (listPagination.value?.page) currentPage.value = listPagination.value.page;
   } catch {
     if (requestId !== productsRequestId) return;
-    if (!append) {
-      products.value = [];
-      listPagination.value = null;
-    }
+    products.value = [];
+    listPagination.value = null;
   }
 }
 
@@ -139,7 +144,10 @@ async function reload() {
   listPagination.value = null;
   const requestId = productsRequestId + 1;
   try {
-    await loadProducts(1);
+    const routePage = Number(route.query.page);
+    currentPage.value =
+      Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : currentPage.value;
+    await loadProducts(currentPage.value);
   } finally {
     if (requestId === productsRequestId) loading.value = false;
   }
@@ -149,7 +157,7 @@ function setFilter(value: string | number) {
   const next = readFilter(value);
   if (listingFilter.value === next) return;
   listingFilter.value = next;
-  syncQuery();
+  syncQuery(true);
   void reload();
 }
 
@@ -157,34 +165,43 @@ function setSort(value: string | number) {
   const next = readSort(value);
   if (sort.value === next) return;
   sort.value = next;
-  syncQuery();
+  syncQuery(true);
   void reload();
 }
 
-async function loadMore() {
-  if (loading.value || loadingMore.value || !hasMore.value) return;
-  loadingMore.value = true;
-  try {
-    await loadProducts((listPagination.value?.page ?? 1) + 1, true);
-  } finally {
-    loadingMore.value = false;
-  }
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  syncQuery(false);
+  void reload();
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-const { sentinel: loadMoreSentinel } = useInfiniteScroll(loadMore);
 
 watch(slug, () => {
   listingFilter.value = 'all';
   sort.value = 'price_asc';
+  currentPage.value = 1;
   void reload();
 });
+
+watch(
+  () => route.query.page,
+  () => {
+    const routePage = Number(route.query.page);
+    const next = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
+    if (next !== currentPage.value) {
+      currentPage.value = next;
+      void reload();
+    }
+  }
+);
 
 onMounted(reload);
 
 usePageSeo(() => ({
   title: category.value?.name || 'دسته‌بندی',
   description: category.value?.name
-    ? `خرید ${category.value.name} از فروشگاه لاستیک‌شاپ، با ارسال سریع و ضمانت اصالت.`
+    ? `خرید ${category.value.name} از فروشگاه لاستیک بازار، با ارسال سریع و ضمانت اصالت.`
     : undefined,
   path: category.value ? `/categories/${category.value.slug}` : undefined,
   image: category.value?.image || undefined,
@@ -251,10 +268,11 @@ usePageSeo(() => ({
         <NuxtLink to="/brands" class="btn-primary btn-action text-sm px-5">برندها</NuxtLink>
       </EmptyCatalogScene>
 
-      <div v-if="hasMore || loadingMore" class="flex flex-col items-center gap-2 py-6">
-        <div ref="loadMoreSentinel" class="h-1 w-full" aria-hidden="true" />
-        <LoadingSpinner :show="loadingMore" />
-      </div>
+      <AppPagination
+        v-if="products.length"
+        :pagination="listPagination"
+        @update:page="goToPage"
+      />
     </div>
   </div>
 </template>

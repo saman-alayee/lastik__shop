@@ -1,15 +1,24 @@
 /** Brand & store copy — change here without touching layout code. */
-export const SITE_NAME = 'لاستیک‌شاپ';
-export const SITE_TAGLINE = 'فروشگاه تخصصی لاستیک خودرو';
+export const SITE_NAME = 'لاستیک بازار';
+export const SITE_TAGLINE = 'جاده، از انتخاب تو شروع می‌شه';
 export const SITE_DESCRIPTION =
-  'خرید آنلاین لاستیک خودرو با جستجوی تخصصی بر اساس خودرو و سایز، برندهای معتبر، قیمت جفت و ارسال سریع.';
+  'خرید آنلاین لاستیک خودرو از لاستیک بازار با جستجوی تخصصی بر اساس خودرو و سایز، برندهای معتبر، قیمت شفاف و ارسال سریع.';
+
+/** Public brand assets generated from RubberBazar logo pack (transparent PNGs). */
+const LOGO_VER = '20261118b';
+export const SITE_LOGO_MARK = `/logo-icon.png?v=${LOGO_VER}`;
+export const SITE_LOGO_FULL = `/logo-full.png?v=${LOGO_VER}`;
+/** Light/white ink version for dark backgrounds (header, footer, hero). */
+export const SITE_LOGO_MARK_DARK = `/logo-icon-dark.png?v=${LOGO_VER}`;
+export const SITE_LOGO_FULL_DARK = `/logo-full-dark.png?v=${LOGO_VER}`;
+export const SITE_LOGO_OG = `/logo.png?v=${LOGO_VER}`;
 
 export const STORE_MODE = 'tire' as const;
 
 export const ANNOUNCEMENT_TEXT = 'ارسال سریع به سراسر کشور | گارانتی اصالت کالا';
 
 export const CONTACT_PHONE = '02128426044';
-export const CONTACT_EMAIL = 'info@lastikshop.ir';
+export const CONTACT_EMAIL = 'info@rubberbazar.ir';
 export const STORE_HOURS = 'هر روز از ۹ صبح تا ۲۱';
 
 export const SOCIAL_LINKS = {
@@ -22,9 +31,19 @@ export const SOCIAL_LINKS = {
 };
 
 export const ENAMAD = {
-  href: '#',
-  image: '/enamad.png',
+  id: '8888992',
+  code: 'OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L',
+  href: 'https://trustseal.enamad.ir/?id=8888992&Code=OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L',
+  image:
+    'https://trustseal.enamad.ir/logo.aspx?id=8888992&Code=OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L',
 };
+
+/**
+ * Exact Enamad panel snippet — do not add rel / class / width / aria on the <a>/<img>.
+ * Render via v-html so frameworks cannot inject noopener/noreferrer.
+ */
+export const ENAMAD_HTML =
+  "<a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=8888992&Code=OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=8888992&Code=OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L' alt='' style='cursor:pointer' code='OfVsxk5xwxBBlytZ5adcGQ70dQgxXT5L'></a>";
 
 export const TIRE_NAV = [
   { to: '/', label: 'خانه' },

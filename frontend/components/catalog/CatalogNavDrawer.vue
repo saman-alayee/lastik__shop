@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Category } from '~/types';
-import { SITE_NAME, STORE_MODE } from '~/constants/site';
+import { SITE_LOGO_FULL, SITE_NAME, STORE_MODE } from '~/constants/site';
 
 const isTireStore = STORE_MODE === 'tire';
 
@@ -110,7 +110,7 @@ onUnmounted(() => {
       >
         <header class="store-nav-header shrink-0">
           <NuxtLink to="/" class="store-nav-logo" @click="emit('close')">
-            <img src="/logo.svg" :alt="SITE_NAME" width="42" height="42" />
+            <img :src="SITE_LOGO_FULL" :alt="SITE_NAME" width="180" height="64" class="h-10 w-auto max-w-[10.5rem] object-contain" />
           </NuxtLink>
           <button
             ref="closeBtnRef"
@@ -208,8 +208,9 @@ onUnmounted(() => {
 }
 
 .store-nav-logo img {
-  width: 2.6rem;
-  height: 2.6rem;
+  width: auto;
+  height: 2.5rem;
+  max-width: 10.5rem;
   object-fit: contain;
 }
 

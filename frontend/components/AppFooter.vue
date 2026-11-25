@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
   CONTACT_PHONE,
-  ENAMAD,
+  ENAMAD_HTML,
   SITE_TAGLINE,
   SOCIAL_LINKS,
   STORE_HOURS,
@@ -35,19 +35,23 @@ const socialIcons = [
   {
     href: SOCIAL_LINKS.whatsapp,
     label: 'واتساپ',
-    icon: 'shop:whatsapp',
+    icon: 'shop:whatsapp' as string | null,
+    image: null as string | null,
     className: 'footer-social__btn--whatsapp',
   },
   {
     href: SOCIAL_LINKS.telegram,
     label: 'تلگرام',
     icon: 'shop:telegram',
+    image: null,
     className: 'footer-social__btn--telegram',
   },
   {
     href: SOCIAL_LINKS.bale,
     label: 'بله',
-    icon: 'shop:bale',
+    icon: null,
+    /** Official Bale app icon from ble.ir / bale.ai */
+    image: '/images/social/bale.png',
     className: 'footer-social__btn--bale',
   },
 ].filter((c) => c.href);
@@ -57,6 +61,7 @@ const channels = [
   { href: SOCIAL_LINKS.rubikaChannel, label: 'کانال روبیکا' },
   { href: SOCIAL_LINKS.rubikaAdmin, label: 'ادمین روبیکا' },
 ].filter((c) => c.href);
+
 </script>
 
 <template>
@@ -64,36 +69,41 @@ const channels = [
     <div class="max-w-store mx-auto px-4 py-10">
       <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
         <div>
-          <AppLogo size="sm" light />
+          <AppLogo size="md" full light :link="true" />
           <p class="mt-3 text-sm leading-relaxed text-slate-400">{{ SITE_TAGLINE }}</p>
           <p v-if="CONTACT_PHONE" class="mt-3 text-sm font-semibold text-white" dir="ltr">
             {{ CONTACT_PHONE }}
           </p>
-          <div v-if="socialIcons.length" class="footer-social mt-4">
-            <a
-              v-for="item in socialIcons"
-              :key="item.label"
-              :href="item.href"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="footer-social__btn"
-              :class="item.className"
-              :aria-label="item.label"
-              :title="item.label"
-            >
-              <AppIcon :name="item.icon" size="md" />
-            </a>
+          <div v-if="socialIcons.length" class="footer-social mt-5">
+            <p class="footer-social__label">ما را دنبال کنید</p>
+            <div class="footer-social__row">
+              <a
+                v-for="item in socialIcons"
+                :key="item.label"
+                :href="item.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="footer-social__btn"
+                :class="item.className"
+                :aria-label="item.label"
+                :title="item.label"
+              >
+                <span class="footer-social__icon" aria-hidden="true">
+                  <img
+                    v-if="item.image"
+                    :src="item.image"
+                    alt=""
+                    width="22"
+                    height="22"
+                    class="footer-social__img"
+                    decoding="async"
+                  />
+                  <AppIcon v-else-if="item.icon" :name="item.icon" size="md" />
+                </span>
+                <span class="footer-social__name">{{ item.label }}</span>
+              </a>
+            </div>
           </div>
-          <a
-            v-if="ENAMAD.href && ENAMAD.href !== '#'"
-            :href="ENAMAD.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="mt-4 inline-block"
-            aria-label="نماد اعتماد الکترونیکی"
-          >
-            <img src="/enamad.png" alt="نماد اعتماد الکترونیکی" width="125" height="136" class="h-24 w-auto" />
-          </a>
         </div>
         <div>
           <h3 class="mb-3 text-sm font-bold text-white">فروشگاه</h3>
@@ -131,14 +141,16 @@ const channels = [
               {{ channel.label }}
             </a>
           </nav>
+          <!-- Exact Enamad snippet from panel — official logo.aspx only, no extra attrs -->
+          <div class="mt-5" v-html="ENAMAD_HTML" />
         </div>
       </div>
-      <div class="mt-10 border-t border-slate-800 pt-6 text-xs text-slate-500">
+      <div class="mt-10 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
         <NuxtLink to="/pages/terms" class="hover:text-white">
           حقوق و قوانین
         </NuxtLink>
-        <p class="mt-3 leading-relaxed text-slate-500">
-          کليه حقوق اين سايت متعلق به فروشگاه آنلاین لاستیک فروش می‌باشد.
+        <p class="mx-auto mt-3 max-w-xl leading-relaxed text-slate-500">
+          کليه حقوق اين سايت متعلق به فروشگاه آنلاین لاستیک بازار می‌باشد.
         </p>
       </div>
     </div>
@@ -146,37 +158,79 @@ const channels = [
 </template>
 
 <style scoped>
-.footer-social {
+.footer-social__label {
+  margin: 0 0 0.65rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+
+.footer-social__row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .footer-social__btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.75rem 0.35rem 0.4rem;
   border-radius: 999px;
-  color: #fff;
-  transition: transform 0.15s ease, filter 0.15s ease;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  text-decoration: none;
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
 .footer-social__btn:hover {
   transform: translateY(-1px);
-  filter: brightness(1.08);
+  border-color: rgba(248, 250, 252, 0.28);
+  background: rgba(30, 41, 59, 0.95);
+  box-shadow: 0 10px 22px -16px rgba(0, 0, 0, 0.7);
 }
 
-.footer-social__btn--whatsapp {
-  background: #25d366;
+.footer-social__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  color: #fff;
+  flex-shrink: 0;
 }
 
-.footer-social__btn--telegram {
-  background: #229ed9;
+.footer-social__name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding-inline-end: 0.2rem;
 }
 
-.footer-social__btn--bale {
-  background: #00a3ff;
+.footer-social__btn--whatsapp .footer-social__icon {
+  background: linear-gradient(145deg, #34d399, #16a34a);
+}
+
+.footer-social__btn--telegram .footer-social__icon {
+  background: linear-gradient(145deg, #38bdf8, #0284c7);
+}
+
+.footer-social__btn--bale .footer-social__icon {
+  background: #00b894;
+  padding: 0;
+  overflow: hidden;
+}
+
+.footer-social__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 </style>

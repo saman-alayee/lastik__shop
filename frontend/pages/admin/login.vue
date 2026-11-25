@@ -3,6 +3,8 @@ import { SITE_NAME } from '~/constants/site';
 
 const authStore = useAuthStore();
 const route = useRoute();
+const { resendLeft, resendClock, canResend, startResendTimer, applyCooldownFromError, clearResendTimer } =
+  useOtpResendTimer();
 
 const mode = ref<'password' | 'otp'>('password');
 const step = ref<'phone' | 'otp'>('phone');
@@ -32,12 +34,21 @@ async function afterLogin() {
 
 async function sendOtp() {
   error.value = '';
+  if (!canResend.value && step.value === 'otp') return;
   try {
     await authStore.sendOtp(phone.value);
     step.value = 'otp';
+    startResendTimer();
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : 'خطا در ارسال کد';
+    applyCooldownFromError(e);
+    if (phone.value.trim()) step.value = 'otp';
   }
+}
+
+async function resendOtp() {
+  if (!canResend.value || authStore.loading) return;
+  await sendOtp();
 }
 
 async function verifyOtp() {
@@ -67,6 +78,7 @@ function switchMode(next: 'password' | 'otp') {
   otp.value = '';
   password.value = '';
   showPassword.value = false;
+  if (next === 'password') clearResendTimer();
 }
 
 useHead({
@@ -81,7 +93,7 @@ definePageMeta({ layout: false });
     <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(220,38,38,0.25),transparent_55%)]" />
     <div class="admin-login-card relative w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl md:p-8">
       <div class="mb-6 text-center">
-        <img src="/logo.svg" alt="" class="mx-auto h-14 w-14" width="56" height="56" />
+        <img src="/logo-full.png" alt="" class="mx-auto h-14 w-auto max-w-[14rem] object-contain" width="280" height="96" />
         <h1 class="mt-3 text-xl font-black text-slate-900">ورود پنل مدیریت</h1>
         <p class="mt-1 text-sm text-slate-500">{{ SITE_NAME }} · فقط مدیران سیستم</p>
       </div>
@@ -152,8 +164,10 @@ definePageMeta({ layout: false });
             <input v-model="phone" type="tel" required class="input-field" placeholder="09120000000" dir="ltr" />
           </div>
           <div v-if="error" class="rounded-xl bg-red-50 p-3 text-sm text-red-600">{{ error }}</div>
-          <button type="submit" class="btn-primary w-full" :disabled="authStore.loading">
-            {{ authStore.loading ? 'در حال ارسال...' : 'دریافت کد' }}
+          <button type="submit" class="btn-primary w-full" :disabled="authStore.loading || !canResend">
+            <template v-if="authStore.loading">در حال ارسال...</template>
+            <template v-else-if="!canResend">ارسال مجدد تا {{ resendClock }}</template>
+            <template v-else>دریافت کد</template>
           </button>
         </form>
 
@@ -173,6 +187,15 @@ definePageMeta({ layout: false });
             dir="ltr"
             autofocus
           />
+          <button
+            type="button"
+            class="text-sm font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+            :disabled="!canResend || authStore.loading"
+            @click="resendOtp"
+          >
+            <template v-if="!canResend">ارسال مجدد تا {{ resendClock }} ({{ resendLeft }}ث)</template>
+            <template v-else>ارسال مجدد کد</template>
+          </button>
           <div v-if="error" class="rounded-xl bg-red-50 p-3 text-sm text-red-600">{{ error }}</div>
           <button type="submit" class="btn-primary w-full" :disabled="authStore.loading">
             {{ authStore.loading ? 'در حال بررسی...' : 'ورود به پنل' }}

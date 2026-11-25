@@ -212,101 +212,110 @@ const rimSelectOptions = computed(() =>
       <LoadingSpinner :show="loading" class="mt-2" />
 
       <div v-if="!loading" class="hero-finder__body">
-        <div v-if="activeTab === 'car'" class="hero-finder__grid">
-          <label class="hero-finder__field">
-            <span>برند خودرو</span>
-            <AppSelect
-              v-model="makeSlug"
-              :options="makeOptions"
-              placeholder="انتخاب برند"
-              :variant="selectVariant"
-              searchable
-              search-placeholder="جستجوی برند..."
-            />
-          </label>
-          <label class="hero-finder__field">
-            <span>مدل خودرو</span>
-            <AppSelect
-              v-model="modelSlug"
-              :options="modelOptions"
-              placeholder="انتخاب مدل"
-              :variant="selectVariant"
-              :disabled="!makeSlug"
-              searchable
-              search-placeholder="جستجوی مدل..."
-            />
-          </label>
-          <label class="hero-finder__field">
-            <span>تیپ <em>(اختیاری)</em></span>
-            <AppSelect
-              v-model="trimSlug"
-              :options="trimOptions"
-              placeholder="همه تیپ‌ها"
-              :variant="selectVariant"
-              :disabled="!modelSlug"
-              clearable
-            />
-          </label>
-          <label class="hero-finder__field">
-            <span>سال ساخت <em>(اختیاری)</em></span>
-            <AppSelect
-              v-model="year"
-              :options="yearSelectOptions"
-              placeholder="همه سال‌ها"
-              :variant="selectVariant"
-              :disabled="!modelSlug"
-              clearable
-            />
-          </label>
+        <div
+          class="hero-finder__grid"
+          :class="activeTab === 'size' ? 'hero-finder__grid--size' : 'hero-finder__grid--car'"
+        >
+          <template v-if="activeTab === 'car'">
+            <label class="hero-finder__field">
+              <span>برند خودرو</span>
+              <AppSelect
+                v-model="makeSlug"
+                :options="makeOptions"
+                placeholder="انتخاب برند"
+                :variant="selectVariant"
+                searchable
+                search-placeholder="جستجوی برند..."
+              />
+            </label>
+            <label class="hero-finder__field">
+              <span>مدل خودرو</span>
+              <AppSelect
+                v-model="modelSlug"
+                :options="modelOptions"
+                placeholder="انتخاب مدل"
+                :variant="selectVariant"
+                :disabled="!makeSlug"
+                searchable
+                search-placeholder="جستجوی مدل..."
+              />
+            </label>
+            <label class="hero-finder__field">
+              <span>تیپ <em>(اختیاری)</em></span>
+              <AppSelect
+                v-model="trimSlug"
+                :options="trimOptions"
+                placeholder="همه تیپ‌ها"
+                :variant="selectVariant"
+                :disabled="!modelSlug"
+                clearable
+              />
+            </label>
+            <label class="hero-finder__field">
+              <span>سال ساخت <em>(اختیاری)</em></span>
+              <AppSelect
+                v-model="year"
+                :options="yearSelectOptions"
+                placeholder="همه سال‌ها"
+                :variant="selectVariant"
+                :disabled="!modelSlug"
+                clearable
+              />
+            </label>
+          </template>
+
+          <template v-else>
+            <label class="hero-finder__field">
+              <span>عرض</span>
+              <AppSelect
+                v-model="width"
+                :options="widthSelectOptions"
+                placeholder="مثلاً ۲۰۵"
+                :variant="selectVariant"
+                searchable
+              />
+            </label>
+            <label class="hero-finder__field">
+              <span>فاق</span>
+              <AppSelect
+                v-model="aspect"
+                :options="aspectSelectOptions"
+                placeholder="مثلاً ۵۵"
+                :variant="selectVariant"
+                :disabled="width === ''"
+              />
+            </label>
+            <label class="hero-finder__field">
+              <span>رینگ</span>
+              <AppSelect
+                v-model="rim"
+                :options="rimSelectOptions"
+                placeholder="مثلاً ۱۶"
+                :variant="selectVariant"
+                :disabled="aspect === ''"
+              />
+            </label>
+          </template>
+
+          <div class="hero-finder__field hero-finder__field--cta">
+            <span class="hero-finder__label-spacer" aria-hidden="true">جستجو</span>
+            <button
+              type="button"
+              class="hero-finder__cta"
+              :disabled="!canSearch"
+              @click="onSearch"
+            >
+              <AppIcon name="lucide:search" size="md" />
+              <span class="hero-finder__cta-text">
+                {{ activeTab === 'car' ? 'نمایش لاستیک‌ها' : 'جستجو' }}
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div v-else class="hero-finder__grid hero-finder__grid--size">
-          <label class="hero-finder__field">
-            <span>عرض</span>
-            <AppSelect
-              v-model="width"
-              :options="widthSelectOptions"
-              placeholder="مثلاً ۲۰۵"
-              :variant="selectVariant"
-              searchable
-            />
-          </label>
-          <label class="hero-finder__field">
-            <span>فاق</span>
-            <AppSelect
-              v-model="aspect"
-              :options="aspectSelectOptions"
-              placeholder="مثلاً ۵۵"
-              :variant="selectVariant"
-              :disabled="width === ''"
-            />
-          </label>
-          <label class="hero-finder__field">
-            <span>رینگ</span>
-            <AppSelect
-              v-model="rim"
-              :options="rimSelectOptions"
-              placeholder="مثلاً ۱۶"
-              :variant="selectVariant"
-              :disabled="aspect === ''"
-            />
-          </label>
-        </div>
-
-        <div class="hero-finder__actions">
-          <p v-if="activeTab === 'size' && previewSize" class="hero-finder__preview" dir="ltr">
-            {{ previewSize }}
-          </p>
-          <button
-            type="button"
-            class="hero-finder__cta"
-            :disabled="!canSearch"
-            @click="onSearch"
-          >
-            <AppIcon name="lucide:search" size="md" />
-            {{ activeTab === 'car' ? 'نمایش لاستیک‌های مناسب' : 'جستجو در فروشگاه' }}
-          </button>
-        </div>
+        <p v-if="activeTab === 'size' && previewSize" class="hero-finder__preview" dir="ltr">
+          {{ previewSize }}
+        </p>
       </div>
     </div>
   </section>
@@ -482,6 +491,7 @@ const rimSelectOptions = computed(() =>
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.75rem;
+  align-items: end;
 }
 
 .hero-finder__field {
@@ -491,10 +501,19 @@ const rimSelectOptions = computed(() =>
   min-width: 0;
 }
 
-.hero-finder__field > span {
+.hero-finder__field > span,
+.hero-finder__label-spacer {
+  display: block;
+  min-height: 1.05rem;
   font-size: 0.72rem;
   font-weight: 700;
+  line-height: 1.05rem;
   color: #94a3b8;
+}
+
+.hero-finder__label-spacer {
+  visibility: hidden;
+  user-select: none;
 }
 
 .hero-finder__field em {
@@ -503,15 +522,13 @@ const rimSelectOptions = computed(() =>
   color: #64748b;
 }
 
-.hero-finder__actions {
-  margin-top: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+.hero-finder__field--cta {
+  min-width: 0;
 }
 
 .hero-finder__preview {
-  align-self: flex-start;
+  margin-top: 0.75rem;
+  display: inline-flex;
   border-radius: 0.55rem;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(148, 163, 184, 0.2);
@@ -525,13 +542,16 @@ const rimSelectOptions = computed(() =>
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   width: 100%;
-  min-height: 3rem;
-  border-radius: 0.85rem;
+  /* Match AppSelect md trigger height */
+  min-height: 2.7rem;
+  height: 2.7rem;
+  padding-inline: 1rem;
+  border-radius: 0.9rem;
   background: linear-gradient(135deg, #ef4444, #b91c1c);
   color: #fff;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   font-weight: 800;
   box-shadow: 0 12px 24px rgba(127, 29, 29, 0.35);
   transition: filter 0.15s ease, transform 0.15s ease;
@@ -568,24 +588,29 @@ const rimSelectOptions = computed(() =>
   }
 
   .hero-finder__grid {
+    gap: 0.85rem 0.75rem;
+  }
+
+  .hero-finder__grid--car {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem 1rem;
+  }
+
+  .hero-finder__grid--car .hero-finder__field--cta {
+    grid-column: 1 / -1;
   }
 
   .hero-finder__grid--size {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(8.5rem, 10.5rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-finder__grid--car {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(10rem, 12rem);
   }
 
-  .hero-finder__actions {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .hero-finder__cta {
-    width: auto;
-    min-width: 15rem;
-    padding-inline: 1.25rem;
+  .hero-finder__grid--car .hero-finder__field--cta {
+    grid-column: auto;
   }
 }
 </style>

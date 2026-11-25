@@ -1,1 +1,1 @@
-export const SITE_NAME = 'لاستیک‌شاپ';
+export const SITE_NAME = 'لاستیک بازار';

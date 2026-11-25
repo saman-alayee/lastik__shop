@@ -24,7 +24,7 @@ const emit = defineEmits<{
 <template>
   <div class="err">
     <div class="err__media" aria-hidden="true">
-      <img src="/images/tire/hero-slide-1.jpg" alt="" class="err__photo" decoding="async" />
+      <img src="/images/products/nexen/catalog-05.jpg" alt="" class="err__photo" decoding="async" />
       <div class="err__veil" />
       <div class="err__tread" />
     </div>

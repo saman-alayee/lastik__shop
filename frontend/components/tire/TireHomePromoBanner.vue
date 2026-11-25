@@ -1,42 +1,47 @@
 <script setup lang="ts">
+/** Real warehouse / product photos only — no inset crop panel. */
 const slides = [
   {
     id: 'warehouse',
     eyebrow: 'انبار آماده ارسال',
     title: 'لاستیک اصل، قیمت شفاف، ارسال سریع',
     lead: 'از جستجوی خودرو تا خرید جفت و چهارحلقه، همه چیز برای خرید مطمئن لاستیک طراحی شده است.',
-    image: '/images/tire/hero-slide-2.jpg',
+    image: '/images/tire/hero-stock.jpg',
     imageAlt: 'انبار لاستیک آماده ارسال',
+    position: 'center',
     primary: { to: '/shop?sort=price_asc', label: 'شروع خرید' },
     secondary: { to: '/cars', label: 'انتخاب خودرو' },
   },
   {
-    id: 'tread',
-    eyebrow: 'کیفیت و اصالت',
-    title: 'برندهای معتبر، موجودی واقعی',
-    lead: 'لاستیک‌های نکسین و برندهای مطرح بازار با موجودی به‌روز و قیمت جفت و چهارحلقه.',
-    image: '/images/tire/hero-slide-1.jpg',
-    imageAlt: 'آج لاستیک خودرو',
+    id: 'stock-aisle',
+    eyebrow: 'موجودی واقعی',
+    title: 'برندهای معتبر، موجودی به‌روز',
+    lead: 'لاستیک‌های نکسین و برندهای مطرح بازار با موجودی واقعی انبار و قیمت جفت و چهارحلقه.',
+    image: '/images/tire/hero-slide-2.jpg',
+    imageAlt: 'قفسه انبار لاستیک',
+    position: 'center',
     primary: { to: '/brands', label: 'مشاهده برندها' },
     secondary: { to: '/shop', label: 'فروشگاه لاستیک' },
   },
   {
-    id: 'fitment',
-    eyebrow: 'سایز دقیق خودرو',
-    title: 'لاستیک مناسب ماشین شما',
-    lead: 'با انتخاب برند و مدل خودرو، سایزهای استاندارد ماشین را ببینید و مستقیم سفارش دهید.',
-    image: '/images/tire/hero-slide-3.jpg',
-    imageAlt: 'نصب تایر نو روی خودرو',
-    primary: { to: '/cars', label: 'انتخاب خودرو' },
-    secondary: { to: '/shop?inStock=1', label: 'موجودی انبار' },
+    id: 'tread',
+    eyebrow: 'کیفیت و اصالت',
+    title: 'آج استاندارد، خرید مطمئن',
+    lead: 'لاستیک نو با مشخصات دقیق سایز و مشخصات فنی؛ انتخاب بر اساس خودرو یا سایز.',
+    image: '/images/products/nexen/catalog-05.jpg',
+    imageAlt: 'نمای نزدیک آج لاستیک نو',
+    position: 'center 40%',
+    primary: { to: '/shop?inStock=1', label: 'موجودی انبار' },
+    secondary: { to: '/cars', label: 'انتخاب خودرو' },
   },
   {
     id: 'ready',
     eyebrow: 'ارسال سراسر کشور',
     title: 'از انبار تا درب منزل',
     lead: 'سفارش آنلاین، آماده‌سازی سریع از انبار و پیگیری وضعیت تا رسیدن به مقصد.',
-    image: '/images/tire/hero-warehouse.jpg',
-    imageAlt: 'انبار تخصصی لاستیک',
+    image: '/images/products/nexen/catalog-01.jpg',
+    imageAlt: 'لاستیک‌های آماده ارسال',
+    position: 'center 35%',
     primary: { to: '/shop?sort=price_asc', label: 'مشاهده قیمت‌ها' },
     secondary: { to: '/contact', label: 'تماس با ما' },
   },
@@ -114,49 +119,32 @@ onBeforeUnmount(() => {
             :src="current.image"
             :alt="current.imageAlt"
             class="promo-banner__img"
-            width="1200"
-            height="640"
+            :style="{ objectPosition: current.position }"
+            width="1600"
+            height="900"
             loading="lazy"
             decoding="async"
           />
         </Transition>
         <div class="promo-banner__shade" />
-        <div class="promo-banner__grain" />
       </div>
 
       <div class="promo-banner__body">
-        <div class="promo-banner__copy">
-          <Transition name="promo-rise" mode="out-in">
-            <div :key="current.id" class="promo-banner__copy-inner">
-              <p class="promo-banner__eyebrow">{{ current.eyebrow }}</p>
-              <h2 class="promo-banner__title">{{ current.title }}</h2>
-              <p class="promo-banner__lead">{{ current.lead }}</p>
-              <div class="promo-banner__actions">
-                <NuxtLink :to="current.primary.to" class="promo-banner__btn promo-banner__btn--primary">
-                  {{ current.primary.label }}
-                </NuxtLink>
-                <NuxtLink :to="current.secondary.to" class="promo-banner__btn promo-banner__btn--ghost">
-                  {{ current.secondary.label }}
-                </NuxtLink>
-              </div>
+        <Transition name="promo-rise" mode="out-in">
+          <div :key="current.id" class="promo-banner__copy">
+            <p class="promo-banner__eyebrow">{{ current.eyebrow }}</p>
+            <h2 class="promo-banner__title">{{ current.title }}</h2>
+            <p class="promo-banner__lead">{{ current.lead }}</p>
+            <div class="promo-banner__actions">
+              <NuxtLink :to="current.primary.to" class="promo-banner__btn promo-banner__btn--primary">
+                {{ current.primary.label }}
+              </NuxtLink>
+              <NuxtLink :to="current.secondary.to" class="promo-banner__btn promo-banner__btn--ghost">
+                {{ current.secondary.label }}
+              </NuxtLink>
             </div>
-          </Transition>
-        </div>
-
-        <div class="promo-banner__aside">
-          <Transition name="promo-fade" mode="out-in">
-            <img
-              :key="`${current.id}-aside`"
-              :src="current.image"
-              :alt="current.imageAlt"
-              class="promo-banner__aside-img"
-              width="640"
-              height="400"
-              loading="lazy"
-              decoding="async"
-            />
-          </Transition>
-        </div>
+          </div>
+        </Transition>
       </div>
 
       <div class="promo-banner__controls">
@@ -189,10 +177,10 @@ onBeforeUnmount(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 2rem;
+  border-radius: 1.75rem;
   border: 1px solid rgba(148, 163, 184, 0.22);
   background: #020617;
-  min-height: 18.5rem;
+  min-height: 15.5rem;
   color: #fff;
   box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.55);
 }
@@ -207,78 +195,64 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-  transform: scale(1.04);
-  filter: saturate(0.92) brightness(0.55);
+  filter: saturate(1.02) brightness(0.72);
 }
 
 .promo-banner__shade {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(105deg, rgba(2, 6, 23, 0.92) 0%, rgba(2, 6, 23, 0.78) 42%, rgba(2, 6, 23, 0.35) 72%, rgba(2, 6, 23, 0.55) 100%),
-    radial-gradient(ellipse at 85% 20%, rgba(220, 38, 38, 0.28), transparent 50%);
-}
-
-.promo-banner__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.18;
-  background-image: url('/images/tire/tread-pattern.svg');
-  background-size: 88px auto;
-  mix-blend-mode: soft-light;
-  pointer-events: none;
+    linear-gradient(100deg, rgba(2, 6, 23, 0.88) 0%, rgba(2, 6, 23, 0.62) 48%, rgba(2, 6, 23, 0.4) 100%),
+    radial-gradient(ellipse at 90% 15%, rgba(220, 38, 38, 0.22), transparent 48%);
 }
 
 .promo-banner__body {
   position: relative;
   z-index: 1;
-  display: grid;
-  gap: 1.25rem;
-  padding: 1.6rem 1.25rem 3.4rem;
+  padding: 1.35rem 1.2rem 3.1rem;
 }
 
-.promo-banner__copy-inner {
-  max-width: 36rem;
+.promo-banner__copy {
+  max-width: 38rem;
 }
 
 .promo-banner__eyebrow {
   margin: 0;
   font-size: 0.75rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   color: #f87171;
 }
 
 .promo-banner__title {
-  margin: 0.55rem 0 0;
-  font-size: clamp(1.35rem, 4.2vw, 1.9rem);
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.25rem, 3.8vw, 1.75rem);
   font-weight: 900;
   line-height: 1.35;
 }
 
 .promo-banner__lead {
-  margin: 0.7rem 0 0;
+  margin: 0.55rem 0 0;
   max-width: 34rem;
-  font-size: 0.9rem;
-  line-height: 1.85;
+  font-size: 0.875rem;
+  line-height: 1.8;
   color: #cbd5e1;
 }
 
 .promo-banner__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-top: 1.25rem;
+  gap: 0.6rem;
+  margin-top: 1.05rem;
 }
 
 .promo-banner__btn {
   display: inline-flex;
-  min-height: 2.7rem;
+  min-height: 2.55rem;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  padding: 0.55rem 1.2rem;
+  padding: 0.5rem 1.15rem;
   font-size: 0.875rem;
   font-weight: 800;
   transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
@@ -300,7 +274,7 @@ onBeforeUnmount(() => {
 .promo-banner__btn--ghost {
   border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
-  background: rgba(15, 23, 42, 0.25);
+  background: rgba(15, 23, 42, 0.28);
   backdrop-filter: blur(6px);
 }
 
@@ -309,15 +283,11 @@ onBeforeUnmount(() => {
   border-color: rgba(255, 255, 255, 0.4);
 }
 
-.promo-banner__aside {
-  display: none;
-}
-
 .promo-banner__controls {
   position: absolute;
   z-index: 2;
   inset-inline: 1rem;
-  bottom: 0.85rem;
+  bottom: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -327,8 +297,8 @@ onBeforeUnmount(() => {
 .promo-banner__nav {
   display: grid;
   place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.1rem;
+  height: 2.1rem;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(2, 6, 23, 0.45);
@@ -388,42 +358,16 @@ onBeforeUnmount(() => {
 
 @media (min-width: 768px) {
   .promo-banner__frame {
-    min-height: 20rem;
+    min-height: 16.5rem;
   }
 
   .promo-banner__body {
-    grid-template-columns: 1.25fr 0.85fr;
-    align-items: center;
-    gap: 1.75rem;
-    padding: 2rem 2rem 3.5rem;
-  }
-
-  .promo-banner__aside {
-    display: block;
-    position: relative;
-  }
-
-  .promo-banner__aside-img {
-    display: block;
-    width: 100%;
-    height: 15.5rem;
-    object-fit: cover;
-    border-radius: 1.5rem;
-    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.65);
-  }
-
-  .promo-banner__aside::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 1.5rem;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-    pointer-events: none;
+    padding: 1.75rem 2rem 3.25rem;
   }
 
   .promo-banner__controls {
     inset-inline: 1.5rem;
-    bottom: 1rem;
+    bottom: 0.9rem;
   }
 }
 

@@ -46,7 +46,7 @@ onMounted(() => {
 
 usePageSeo({
   title: 'دسته‌بندی‌ها',
-  description: 'دسته‌بندی محصولات فروشگاه لاستیک‌شاپ.',
+  description: 'دسته‌بندی محصولات فروشگاه لاستیک بازار.',
   path: '/categories',
 });
 </script>

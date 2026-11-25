@@ -21,6 +21,26 @@ export class AuthService {
   async sendOtp(phone: string) {
     const normalizedPhone = this.normalizePhone(phone);
 
+    const cooldownSec = Math.max(30, config.otp.resendCooldownSeconds || 120);
+    const recent = await prisma.otpCode.findFirst({
+      where: { phone: normalizedPhone },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    });
+    if (recent) {
+      const elapsedMs = Date.now() - recent.createdAt.getTime();
+      const waitMs = cooldownSec * 1000 - elapsedMs;
+      if (waitMs > 0) {
+        const retryAfter = Math.max(1, Math.ceil(waitMs / 1000));
+        throw new AppError(
+          429,
+          `لطفاً ${retryAfter} ثانیه صبر کنید و دوباره کد بخواهید`,
+          'OTP_COOLDOWN',
+          { retryAfter }
+        );
+      }
+    }
+
     const code = config.otp.devMode ? '123456' : generateOtpCode();
     const expiresAt = new Date(Date.now() + config.otp.expiresMinutes * 60 * 1000);
 

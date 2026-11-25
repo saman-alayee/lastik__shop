@@ -27,11 +27,10 @@ const models = computed(() => {
 });
 
 const scroller = ref<HTMLElement | null>(null);
+const { scrollByPage } = useHorizontalDragScroll(scroller);
 
 function scrollByDir(dir: -1 | 1) {
-  const el = scroller.value;
-  if (!el) return;
-  el.scrollBy({ left: dir * Math.max(220, el.clientWidth * 0.55), behavior: 'smooth' });
+  scrollByPage(dir);
 }
 </script>
 
@@ -55,6 +54,7 @@ function scrollByDir(dir: -1 | 1) {
         :key="item.id"
         :to="item.to"
         class="tire-car-strip__card"
+        draggable="false"
       >
         <div class="tire-car-strip__media">
           <img
@@ -65,6 +65,7 @@ function scrollByDir(dir: -1 | 1) {
             loading="lazy"
             width="240"
             height="160"
+            draggable="false"
           />
           <AppIcon v-else name="lucide:car" size="lg" class="text-slate-300" />
         </div>
@@ -77,6 +78,7 @@ function scrollByDir(dir: -1 | 1) {
 <style scoped>
 .tire-car-strip {
   width: 100%;
+  min-width: 0;
 }
 
 .tire-car-strip__head {
@@ -118,13 +120,33 @@ function scrollByDir(dir: -1 | 1) {
   display: flex;
   gap: 0.75rem;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 0.35rem;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-x pan-y pinch-zoom;
+  -webkit-overflow-scrolling: touch;
 }
 
 .tire-car-strip__track::-webkit-scrollbar {
   display: none;
+}
+
+.tire-car-strip__track.is-dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+}
+
+.tire-car-strip__track.is-dragging .tire-car-strip__card {
+  pointer-events: none;
+}
+
+.tire-car-strip__card,
+.tire-car-strip__img {
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
 .tire-car-strip__card {
@@ -155,6 +177,7 @@ function scrollByDir(dir: -1 | 1) {
   height: 88%;
   object-fit: contain;
   object-position: center bottom;
+  pointer-events: none;
 }
 
 .tire-car-strip__label {

@@ -12,10 +12,22 @@ const ordersStore = useOrdersStore();
 const authStore = useAuthStore();
 const api = useApi();
 const toast = useToast();
-const { formatPrice } = useFormat();
+const { formatPrice, getProductImage, toPersianDigits } = useFormat();
 const { shippingOptions, feeFor, loadShippingSettings } = useShippingSettings();
 const manualAddress = useAddressFields();
-const { street, plaque, unit, province, city, postalCode, cityOptions, errors: addressErrors, validate: validateAddress, payload: manualPayload, loadFromAddress } = manualAddress;
+const {
+  street,
+  plaque,
+  unit,
+  province,
+  city,
+  postalCode,
+  cityOptions,
+  errors: addressErrors,
+  validate: validateAddress,
+  payload: manualPayload,
+  loadFromAddress,
+} = manualAddress;
 
 const form = reactive({
   customerName: '',
@@ -30,6 +42,7 @@ const error = ref('');
 const nameError = ref('');
 const phoneError = ref('');
 const addressesLoading = ref(false);
+const showNotes = ref(false);
 
 const displayDiscount = computed(() => discountAmount.value);
 const deliveryFee = computed(() => feeFor(form.deliveryMethod));
@@ -61,7 +74,6 @@ onMounted(async () => {
 
   await authStore.fetchProfile().catch(() => undefined);
   if (authStore.user) {
-    // فقط اگر قبلاً اسم واقعی ثبت شده؛ شماره را جای نام نگذار
     form.customerName = authStore.fullName || '';
     form.customerPhone = authStore.user.phone;
   }
@@ -168,122 +180,167 @@ useHead({
 </script>
 
 <template>
-  <div class="checkout-page px-4 py-4 max-w-lg md:max-w-2xl mx-auto pb-44 md:pb-32">
-    <header class="checkout-hero mb-4">
-      <p class="checkout-hero__eyebrow">تسویه حساب</p>
-      <h1 class="checkout-hero__title">ثبت سفارش</h1>
-      <p class="checkout-hero__lead">
-        بعد از پرداخت موفق، سفارش ثبت می‌شود و وضعیت آماده‌سازی را از پروفایل می‌بینید.
-      </p>
-    </header>
+  <div class="checkout ui-page">
+    <div class="ui-frame checkout__wrap">
+      <header class="checkout__head">
+        <h1 class="checkout__title">ثبت سفارش</h1>
+        <p class="ui-subtitle">فقط چند مورد را کامل کنید و پرداخت کنید</p>
+      </header>
 
-    <div
-      v-if="route.query.payment === 'failed'"
-      class="checkout-fail mb-4"
-      role="alert"
-    >
-      <span class="checkout-fail__icon">
-        <AppIcon name="lucide:circle-alert" size="md" />
-      </span>
-      <div class="min-w-0">
-        <p class="checkout-fail__title">پرداخت ناموفق بود</p>
-        <p class="checkout-fail__text">
-          {{ error || 'پرداخت زیبال انجام نشد. اگر مبلغی کم شده باشد به حساب برمی‌گردد. می‌توانید دوباره پرداخت کنید.' }}
+      <div
+        v-if="route.query.payment === 'failed'"
+        class="checkout__fail"
+        role="alert"
+      >
+        <AppIcon name="lucide:circle-alert" size="md" class="checkout__fail-icon" />
+        <p>
+          {{ error || 'پرداخت انجام نشد. اگر مبلغی کم شده باشد برمی‌گردد؛ دوباره تلاش کنید.' }}
         </p>
       </div>
-    </div>
 
-    <div class="card p-4 mb-4 space-y-2">
-      <div class="flex justify-between text-sm">
-        <span class="text-gray-600">{{ cartStore.totalItems }} کالا</span>
-        <span>{{ formatPrice(cartStore.totalPrice) }}</span>
-      </div>
-      <div v-if="displayDiscount" class="flex justify-between text-sm text-green-600">
-        <span>تخفیف</span><span>- {{ formatPrice(displayDiscount) }}</span>
-      </div>
-      <div class="flex justify-between text-sm">
-        <span>هزینه ارسال</span><span>{{ formatPrice(deliveryFee) }}</span>
-      </div>
-      <CouponCodeField class="pt-2" :subtotal="cartStore.totalPrice" :phone="form.customerPhone" />
-      <div class="flex justify-between pt-2 border-t font-bold">
-        <span>مبلغ قابل پرداخت</span>
-        <span class="text-lg">{{ formatPrice(displayTotal) }}</span>
-      </div>
-    </div>
+      <div class="ui-panel checkout__summary">
+        <ul class="checkout__items">
+          <li v-for="item in cartStore.items" :key="item.id" class="checkout__item">
+            <NuxtLink :to="`/products/${item.slug}`" class="checkout__item-media">
+              <img
+                :src="getProductImage(item.image)"
+                :alt="item.name"
+                width="72"
+                height="72"
+                loading="lazy"
+              />
+            </NuxtLink>
+            <div class="checkout__item-body">
+              <NuxtLink :to="`/products/${item.slug}`" class="checkout__item-name">
+                {{ item.name }}
+              </NuxtLink>
+              <div class="checkout__item-meta">
+                <span class="checkout__item-qty">تعداد: {{ toPersianDigits(item.quantity) }}</span>
+                <span class="checkout__item-price">{{ formatPrice(item.effectivePrice) }}</span>
+              </div>
+              <p class="checkout__item-subtotal">{{ formatPrice(item.subtotal) }}</p>
+            </div>
+          </li>
+        </ul>
 
-    <form class="space-y-4" @submit.prevent="submitOrder">
-      <div :data-field-error="nameError ? 'true' : undefined">
-        <label class="field-label">
-          نام و نام خانوادگی
-          <span class="text-red-500">*</span>
-        </label>
-        <input
-          v-model="form.customerName"
-          type="text"
-          required
-          autocomplete="name"
-          class="input-field"
-          :class="{ 'input-invalid': nameError }"
-          placeholder="مثلاً: زهرا محمدی"
+        <div class="checkout__summary-row">
+          <span>{{ toPersianDigits(cartStore.totalItems) }} کالا</span>
+          <strong>{{ formatPrice(cartStore.totalPrice) }}</strong>
+        </div>
+        <div v-if="displayDiscount" class="checkout__summary-row is-discount">
+          <span>تخفیف</span>
+          <strong>- {{ formatPrice(displayDiscount) }}</strong>
+        </div>
+        <div class="checkout__summary-row">
+          <span>ارسال</span>
+          <strong>{{ formatPrice(deliveryFee) }}</strong>
+        </div>
+        <CouponCodeField
+          class="checkout__coupon"
+          variant="ui"
+          :subtotal="cartStore.totalPrice"
+          :phone="form.customerPhone"
         />
-        <p class="mt-1 text-xs text-gray-500">برای پیگیری سفارش، اسم کامل لازم است — شماره موبایل کافی نیست.</p>
-        <AppFormError :message="nameError" />
-      </div>
-      <div>
-        <label class="field-label">شماره موبایل</label>
-        <input v-model="form.customerPhone" type="tel" required class="input-field" :class="{ 'input-invalid': phoneError }" dir="ltr" placeholder="۰۹۱۲۳۴۵۶۷۸۹" />
-        <AppFormError :message="phoneError" />
+        <div class="checkout__summary-row is-total">
+          <span>قابل پرداخت</span>
+          <strong>{{ formatPrice(displayTotal) }}</strong>
+        </div>
       </div>
 
-      <div class="space-y-3">
-        <LoadingSpinner :show="addressesLoading" />
-        <AddressFields
-          v-model:street="street"
-          v-model:plaque="plaque"
-          v-model:unit="unit"
-          v-model:province="province"
-          v-model:city="city"
-          v-model:postal-code="postalCode"
-          :city-options="cityOptions"
-          :errors="addressErrors"
-        />
-      </div>
+      <form class="ui-panel checkout__form" @submit.prevent="submitOrder">
+        <div class="checkout__fields">
+          <AppTextField
+            v-model="form.customerName"
+            label="نام و نام خانوادگی"
+            required
+            autocomplete="name"
+            placeholder="مثلاً زهرا محمدی"
+            :invalid="Boolean(nameError)"
+            :error="nameError"
+          />
+          <AppTextField
+            v-model="form.customerPhone"
+            label="موبایل"
+            type="tel"
+            required
+            dir="ltr"
+            autocomplete="tel"
+            inputmode="tel"
+            placeholder="0912xxxxxxx"
+            :invalid="Boolean(phoneError)"
+            :error="phoneError"
+          />
+        </div>
 
-      <div class="space-y-1">
-        <p class="field-label">هزینه ارسال</p>
-        <p class="text-xs leading-6 text-gray-500">
-          پس از پرداخت موفق، سفارش ثبت می‌شود و می‌توانید وضعیت آماده‌سازی و ارسال را از «سفارش‌های من» پیگیری کنید.
-        </p>
-        <label
-          v-for="option in shippingOptions"
-          :key="option.value"
-          class="flex cursor-pointer items-center justify-between gap-4 border-b border-neutral-200 py-3"
-        >
-          <span>
-            <span class="block text-sm text-neutral-900">{{ option.label }}</span>
-            <span class="mt-0.5 block text-xs text-neutral-500">
-              {{ option.hint }}<template v-if="option.fee"> — {{ formatPrice(option.fee) }}</template>
+        <div class="checkout__block">
+          <h2 class="checkout__block-title">آدرس تحویل</h2>
+          <LoadingSpinner :show="addressesLoading" />
+          <AddressFields
+            v-model:street="street"
+            v-model:plaque="plaque"
+            v-model:unit="unit"
+            v-model:province="province"
+            v-model:city="city"
+            v-model:postal-code="postalCode"
+            :city-options="cityOptions"
+            :errors="addressErrors"
+            variant="ui"
+          />
+        </div>
+
+        <div class="checkout__block">
+          <h2 class="checkout__block-title">نحوه ارسال</h2>
+          <label
+            v-for="option in shippingOptions"
+            :key="option.value"
+            class="checkout__ship"
+            :class="{ 'is-active': form.deliveryMethod === option.value }"
+          >
+            <input v-model="form.deliveryMethod" type="radio" :value="option.value" />
+            <span class="checkout__ship-text">
+              <strong>{{ option.label }}</strong>
+              <small>{{ option.hint }}</small>
             </span>
-          </span>
-          <input v-model="form.deliveryMethod" type="radio" :value="option.value" />
-        </label>
-      </div>
+            <span class="checkout__ship-fee">{{ option.fee ? formatPrice(option.fee) : 'رایگان' }}</span>
+          </label>
+        </div>
 
-      <div>
-        <label class="field-label">توضیحات</label>
-        <textarea v-model="form.notes" rows="2" class="input-field resize-none" />
-      </div>
+        <div class="checkout__block">
+          <button
+            v-if="!showNotes && !form.notes"
+            type="button"
+            class="ui-link"
+            @click="showNotes = true"
+          >
+            + افزودن توضیحات (اختیاری)
+          </button>
+          <AppTextField
+            v-else
+            v-model="form.notes"
+            label="توضیحات (اختیاری)"
+            multiline
+            :rows="2"
+            placeholder="مثلاً ساعت هماهنگی"
+          />
+        </div>
 
-      <AppAlertBanner v-if="error && route.query.payment !== 'failed'" :message="error" />
-    </form>
+        <AppAlertBanner v-if="error && route.query.payment !== 'failed'" :message="error" />
+      </form>
+    </div>
 
-    <div class="fixed bottom-16 md:bottom-0 inset-x-0 z-[55] border-t bg-white/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 backdrop-blur">
-      <div v-if="error && route.query.payment !== 'failed'" class="mx-auto mb-2 max-w-lg md:max-w-2xl md:hidden">
-        <AppAlertBanner :message="error" />
-      </div>
-      <div class="mx-auto max-w-lg md:max-w-2xl">
-        <button type="button" class="btn-primary btn-action w-full" :disabled="loading" @click="submitOrder">
-          {{ loading ? 'در حال اتصال به زیبال...' : `پرداخت با زیبال • ${formatPrice(displayTotal)}` }}
+    <div class="checkout__bar">
+      <div class="ui-frame checkout__bar-inner">
+        <div class="min-w-0">
+          <p class="checkout__bar-label">قابل پرداخت</p>
+          <p class="checkout__bar-total">{{ formatPrice(displayTotal) }}</p>
+        </div>
+        <button
+          type="button"
+          class="btn-primary checkout__pay"
+          :disabled="loading"
+          @click="submitOrder"
+        >
+          {{ loading ? 'در حال اتصال...' : 'پرداخت با زیبال' }}
         </button>
       </div>
     </div>
@@ -291,69 +348,278 @@ useHead({
 </template>
 
 <style scoped>
-.checkout-hero {
-  border-radius: 1.35rem;
-  border: 1px solid #e2e8f0;
-  background:
-    radial-gradient(90% 80% at 100% 0%, rgba(220, 38, 38, 0.08), transparent 55%),
-    linear-gradient(180deg, #fff, #f8fafc);
-  padding: 1rem 1.05rem 1.05rem;
+.checkout {
+  padding-bottom: 6.5rem;
 }
 
-.checkout-hero__eyebrow {
+.checkout__wrap {
+  max-width: 36rem;
+  padding-block: 1.15rem 1.5rem;
+}
+
+.checkout__head {
+  margin-bottom: 1rem;
+}
+
+.checkout__title {
   margin: 0;
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  color: #dc2626;
-}
-
-.checkout-hero__title {
-  margin: 0.25rem 0 0;
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 900;
-  color: #0f172a;
+  color: rgb(var(--color-text));
 }
 
-.checkout-hero__lead {
-  margin: 0.4rem 0 0;
-  font-size: 0.8rem;
+.checkout__fail {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 0.9rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #fecaca;
+  background: #fff5f5;
+  color: #7f1d1d;
+  font-size: 0.82rem;
   line-height: 1.7;
-  color: #64748b;
 }
 
-.checkout-fail {
+.checkout__fail-icon {
+  flex-shrink: 0;
+  color: rgb(var(--color-danger));
+  margin-top: 0.1rem;
+}
+
+.checkout__summary {
+  margin-bottom: 0.85rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.checkout__items {
+  list-style: none;
+  margin: 0 0 0.35rem;
+  padding: 0 0 0.65rem;
+  display: grid;
+  gap: 0.75rem;
+  border-bottom: 1px solid rgb(var(--color-border));
+}
+
+.checkout__item {
   display: flex;
   gap: 0.75rem;
   align-items: flex-start;
-  padding: 0.95rem 1rem;
-  border-radius: 1.2rem;
-  border: 1px solid #fecaca;
-  background: linear-gradient(180deg, #fff5f5, #fff);
 }
 
-.checkout-fail__icon {
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 0.85rem;
-  display: grid;
-  place-items: center;
+.checkout__item-media {
   flex-shrink: 0;
-  color: #dc2626;
-  background: #fee2e2;
+  width: 4.5rem;
+  height: 4.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface-muted));
 }
 
-.checkout-fail__title {
+.checkout__item-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.checkout__item-body {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.checkout__item-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.5;
+  color: rgb(var(--color-text));
+  text-decoration: none;
+}
+
+.checkout__item-name:hover {
+  color: rgb(var(--color-accent-600));
+}
+
+.checkout__item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.checkout__item-price {
+  font-weight: 700;
+  color: rgb(var(--color-text));
+}
+
+.checkout__item-subtotal {
   margin: 0;
+  font-size: 0.84rem;
+  font-weight: 900;
+  color: rgb(var(--color-text));
+}
+
+.checkout__summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.checkout__summary-row strong {
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.checkout__summary-row.is-discount,
+.checkout__summary-row.is-discount strong {
+  color: rgb(var(--color-success));
+}
+
+.checkout__summary-row.is-total {
+  margin-top: 0.15rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgb(var(--color-border));
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.checkout__coupon {
+  padding-block: 0.35rem;
+}
+
+.checkout__form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.checkout__fields {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.checkout__block {
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid rgb(var(--color-border));
+}
+
+.checkout__block-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.checkout__ship {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.15rem;
+  border-bottom: 1px solid rgb(var(--color-border));
+  cursor: pointer;
+}
+
+.checkout__ship:last-of-type {
+  border-bottom: 0;
+}
+
+.checkout__ship.is-active .checkout__ship-text strong {
+  color: rgb(var(--color-accent-600));
+}
+
+.checkout__ship-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.checkout__ship-text strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.checkout__ship-text small {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgb(var(--color-text-muted));
+}
+
+.checkout__ship-fee {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+  white-space: nowrap;
+}
+
+.checkout__bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 4rem;
+  z-index: 55;
+  border-top: 1px solid rgb(var(--color-border));
+  background: rgb(var(--color-surface) / 0.97);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-float);
+  padding: 0.75rem 0 calc(env(safe-area-inset-bottom) + 0.75rem);
+}
+
+.checkout__bar-inner {
+  max-width: 36rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.checkout__bar-label {
+  margin: 0;
+  font-size: 0.7rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.checkout__bar-total {
+  margin: 0.1rem 0 0;
+  font-size: 1rem;
+  font-weight: 900;
+  color: rgb(var(--color-text));
+}
+
+.checkout__pay {
+  min-height: 2.9rem;
+  padding-inline: 1.2rem;
+  border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 800;
-  color: #991b1b;
 }
 
-.checkout-fail__text {
-  margin: 0.25rem 0 0;
-  font-size: 0.78rem;
-  line-height: 1.7;
-  color: #7f1d1d;
+@media (min-width: 768px) {
+  .checkout {
+    padding-bottom: 5.5rem;
+  }
+
+  .checkout__bar {
+    bottom: 0;
+  }
+
+  .checkout__fields {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 </style>

@@ -9,10 +9,13 @@ const { getCategoryImage } = useFormat();
 
 const brandName = computed(() => decodeURIComponent(String(route.params.slug || '')));
 
+const PAGE_SIZE = 24;
 const products = ref<Product[]>([]);
 const pagination = ref<Pagination | null>(null);
 const loading = ref(true);
+const currentPage = ref(1);
 const brandLogo = ref<string | null>(null);
+const router = useRouter();
 
 async function loadLogo() {
   try {
@@ -42,12 +45,14 @@ let brandLoadId = 0;
 async function load() {
   const requestId = ++brandLoadId;
   const currentBrand = brandName.value;
+  const routePage = Number(route.query.page);
+  currentPage.value = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
   loading.value = true;
   try {
     const params = new URLSearchParams({
       brand: currentBrand,
-      limit: '24',
-      page: '1',
+      limit: String(PAGE_SIZE),
+      page: String(currentPage.value),
     });
     const [{ data }] = await Promise.all([
       api.get<{ products: Product[]; pagination: Pagination }>(`/products?${params}`),
@@ -56,6 +61,7 @@ async function load() {
     if (requestId !== brandLoadId) return;
     products.value = data.products ?? [];
     pagination.value = data.pagination ?? null;
+    if (pagination.value?.page) currentPage.value = pagination.value.page;
   } catch {
     if (requestId !== brandLoadId) return;
     products.value = [];
@@ -65,8 +71,19 @@ async function load() {
   }
 }
 
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  void router.replace({
+    path: route.path,
+    query: { ...route.query, ...(page > 1 ? { page: String(page) } : { page: undefined }) },
+  });
+  void load();
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 onMounted(load);
-watch(brandName, load);
+watch([brandName, () => route.query.page], load);
 
 usePageSeo(() => ({
   title: `لاستیک ${brandName.value} | ${SITE_NAME}`,
@@ -98,6 +115,12 @@ usePageSeo(() => ({
     <LoadingSpinner :show="loading" />
     <ProductCardList v-if="!loading" :products="products" class="mt-4" />
 
+    <AppPagination
+      v-if="!loading && products.length"
+      :pagination="pagination"
+      @update:page="goToPage"
+    />
+
     <EmptyCatalogScene
       v-if="!loading && !products.length"
       variant="products"
@@ -106,9 +129,5 @@ usePageSeo(() => ({
     >
       <NuxtLink to="/shop" class="btn-primary btn-action text-sm px-6">همه لاستیک‌ها</NuxtLink>
     </EmptyCatalogScene>
-
-    <p v-if="pagination && pagination.total > 0" class="mt-4 text-center text-xs text-gray-400">
-      {{ pagination.total }} محصول
-    </p>
   </div>
 </template>

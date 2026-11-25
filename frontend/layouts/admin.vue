@@ -56,7 +56,7 @@ watch(
     <aside class="admin-sidebar fixed top-0 start-0 z-40 hidden h-dvh w-[16.5rem] flex-col overflow-hidden lg:flex">
       <div class="shrink-0 border-b border-white/10 px-3 py-3">
         <NuxtLink to="/admin" class="flex items-center gap-2.5">
-          <img src="/logo.svg" alt="" class="h-8 w-8" width="32" height="32" />
+          <img src="/logo-icon.png" alt="" class="h-8 w-8 object-contain" width="32" height="32" />
           <div class="min-w-0">
             <p class="truncate text-[15px] font-black text-white">{{ SITE_NAME }}</p>
             <p class="text-[12px] text-slate-400">پنل مدیریت</p>
@@ -97,7 +97,7 @@ watch(
         <aside class="admin-sidebar absolute top-0 start-0 flex h-full w-[19rem] flex-col shadow-2xl">
           <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
             <div class="flex items-center gap-2">
-              <img src="/logo.svg" alt="" class="h-9 w-9" />
+              <img src="/logo-icon.png" alt="" class="h-9 w-9 object-contain" />
               <span class="text-sm font-bold text-white">{{ SITE_NAME }}</span>
             </div>
             <button type="button" class="rounded-lg p-2 text-slate-400 hover:bg-white/10" @click="mobileNavOpen = false">

@@ -18,6 +18,7 @@
     "@pinia/nuxt": "^0.9.0",
     "@vite-pwa/nuxt": "^0.10.6",
     "dayjs": "^1.11.13",
+    "es-abstract": "1.23.9",
     "jalaliday": "^3.1.1",
     "leaflet": "^1.9.4",
     "nuxt": "^3.15.1",

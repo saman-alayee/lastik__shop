@@ -35,12 +35,21 @@ Thumbs.db
 .vscode/
 *.log
 
-# Environment — tracked for test/demo deploy (user request)
+# Secrets — never commit real credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+backend/.env
+frontend/.env
+
 # Keep SSL keys ignored below.
 
-# Deploy temp artifacts
+# Deploy temp artifacts / staged builds (large + may contain secrets)
 deploy/api-temp/dist/
 deploy/api-temp/node_modules/
+deploy/release/
+tmp/
 tmp_*.py
 
 # Imported / uploaded media (local only)

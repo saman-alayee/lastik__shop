@@ -61,13 +61,12 @@ if (import.meta.server && status.enabled && !preview.value) {
     <template #brand>
       <div class="mb-8 inline-flex items-center gap-2 opacity-90">
         <img
-          src="/logo.svg"
+          src="/logo-full.png"
           :alt="SITE_NAME"
-          class="h-11 w-11 object-contain"
-          width="44"
-          height="44"
+          class="h-12 w-auto max-w-[13rem] object-contain"
+          width="280"
+          height="96"
         />
-        <span class="text-sm font-semibold tracking-wide text-slate-900">{{ SITE_NAME }}</span>
       </div>
     </template>
 

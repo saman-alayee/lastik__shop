@@ -13,9 +13,9 @@ withDefaults(
 );
 
 const slides = [
-  '/images/tire/hero-slide-1.jpg',
+  '/images/tire/hero-stock.jpg',
   '/images/tire/hero-slide-2.jpg',
-  '/images/tire/hero-slide-3.jpg',
+  '/images/products/nexen/catalog-05.jpg',
 ] as const;
 
 const active = ref(0);

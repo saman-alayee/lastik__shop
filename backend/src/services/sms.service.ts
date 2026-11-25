@@ -304,14 +304,20 @@ export class SmsService {
       '7': 'متن پیامک شامل کلمات غیرمجاز است',
       '9': 'ارسال از این خط از طریق وب‌سرویس مجاز نیست',
       '10': 'کاربر پنل پیامک غیرفعال است',
-      '11': 'قالب پیامک (bodyId) نامعتبر است یا متغیرها جور نیست',
+      '11': 'پیامک ارسال نشد (معمولاً گیرنده در لیست سیاه تبلیغات است یا خط تبلیغاتی محدودیت دارد — از الگوی خدماتی استفاده کنید)',
       '12': 'مدارک پنل پیامک کامل نیست',
-      '14': 'متن پیامک خالی است',
+      '14': 'متن پیامک حاوی لینک غیرمجاز است',
+      '15': 'برای ارسال به چند شماره باید عبارت لغو11 در متن باشد',
       '16': 'شماره گیرنده پیامک صحیح نیست',
+      '17': 'متن پیامک خالی است',
       '20': 'گیرنده در لیست سیاه است',
       '21': 'پیامک تکراری پذیرفته نشد',
       '24': 'پارامترهای ارسال پیامک نامعتبر است',
-      '35': 'داده ارسالی به پنل پیامک نامعتبر است',
+      '35': 'گیرنده در لیست سیاه مخابرات است یا داده نامعتبر است',
+      '-1': 'دسترسی وب‌سرویس خدماتی برای این پنل فعال نیست',
+      '-3': 'خط فرستنده در سامانه تعریف نشده است',
+      '-4': 'کد الگوی پیامک (bodyId) نامعتبر است یا هنوز تأیید نشده',
+      '-5': 'متغیرهای الگوی پیامک با قالب تأییدشده هم‌خوان نیست',
       '-110': 'رمز عبور پنل باید API Key باشد',
     };
     return map[value] || '';
@@ -391,7 +397,7 @@ export class SmsService {
     }
   }
 
-  /** Customer + shop manager SMS after a paid order, using the old shop patterns. */
+  /** Customer + shop admin SMS after a paid order (Melipayamak approved patterns). */
   async sendPaidOrderNotices(input: {
     phone: string;
     customerName: string;
@@ -403,11 +409,33 @@ export class SmsService {
     }
 
     const items = input.itemNames.filter(Boolean).join('، ').slice(0, 180) || '-';
-    const firstName = input.customerName.trim().split(/\s+/)[0] || 'مشتری';
-    const { customerBodyId } = config.sms.melipayamak;
+    const customerName = input.customerName.trim() || 'مشتری';
+    const firstName = customerName.split(/\s+/)[0] || 'مشتری';
+    const userPhone = this.formatRecipient(input.phone);
+    const { customerBodyId, adminBodyId, adminPhones } = config.sms.melipayamak;
 
     if (customerBodyId) {
       await this.sendMeliPattern(customerBodyId, [firstName, input.orderNumber, items], input.phone);
+    }
+
+    // Pattern 590619: سفارش {0} / مشتری {1} / موبایل {2} / اقلام {3}
+    if (adminBodyId) {
+      const adminTargets = Array.from(
+        new Set(
+          [...adminPhones, ...config.adminPhones]
+            .map((phone) => this.formatRecipient(phone))
+            .filter(Boolean)
+        )
+      );
+      await Promise.all(
+        adminTargets.map((adminPhone) =>
+          this.sendMeliPattern(adminBodyId, [input.orderNumber, customerName, userPhone, items], adminPhone).catch(
+            (error) => {
+              console.error('Admin order SMS failed:', adminPhone, error instanceof Error ? error.message : error);
+            }
+          )
+        )
+      );
     }
   }
 

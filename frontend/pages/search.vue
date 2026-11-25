@@ -40,14 +40,9 @@ const onlyInStock = ref(false);
 const products = ref<Product[]>([]);
 const pagination = ref<Pagination | null>(null);
 const loading = ref(false);
-const loadingMore = ref(false);
+const currentPage = ref(1);
 const pageTitle = ref('جستجو');
 let productsRequestId = 0;
-
-const hasMore = computed(() => {
-  const p = pagination.value;
-  return !!p && p.page < p.totalPages;
-});
 
 const sortOptions: { value: SortMode; label: string }[] = [
   { value: 'price_asc', label: 'ارزان‌ترین' },
@@ -64,6 +59,8 @@ function syncFromRoute() {
   onlyInStock.value = route.query.inStock === '1' || route.query.inStock === 'true';
   const routeSort = route.query.sort as string;
   sort.value = routeSort === 'price_desc' ? 'price_desc' : 'price_asc';
+  const routePage = Number(route.query.page);
+  currentPage.value = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
 }
 
 function buildQuery(overrides: Record<string, string | undefined> = {}) {
@@ -77,6 +74,10 @@ function buildQuery(overrides: Record<string, string | undefined> = {}) {
   const nextSort = (overrides.sort as SortMode | undefined) ?? sort.value;
   const nextInStock =
     overrides.inStock !== undefined ? overrides.inStock === '1' : onlyInStock.value;
+  const nextPage =
+    overrides.page !== undefined
+      ? Number(overrides.page) || 1
+      : currentPage.value;
 
   if (route.query.featured === '1' && overrides.featured !== '0') {
     next.featured = '1';
@@ -87,10 +88,11 @@ function buildQuery(overrides: Record<string, string | undefined> = {}) {
   if (q) next.q = q;
   if (nextSort) next.sort = nextSort;
   if (nextInStock) next.inStock = '1';
+  if (nextPage > 1) next.page = String(nextPage);
   return next;
 }
 
-async function fetchProducts(page: number, append: boolean) {
+async function fetchProducts(page: number) {
   const params = new URLSearchParams({
     limit: String(PAGE_SIZE),
     page: String(page),
@@ -112,13 +114,17 @@ async function fetchProducts(page: number, append: boolean) {
   const term = normalizeSearchText(query.value);
   if (term) params.set('search', term);
 
-  const requestId = append ? productsRequestId : ++productsRequestId;
+  const requestId = ++productsRequestId;
 
   if (catalogDemo.forceDemo.value) {
     if (requestId !== productsRequestId) return;
     const all = demoProductList();
-    products.value = append ? products.value : all;
-    pagination.value = { page: 1, totalPages: 1, total: all.length, limit: PAGE_SIZE };
+    const totalPages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
+    const safePage = Math.min(Math.max(page, 1), totalPages);
+    const start = (safePage - 1) * PAGE_SIZE;
+    products.value = all.slice(start, start + PAGE_SIZE);
+    pagination.value = { page: safePage, totalPages, total: all.length, limit: PAGE_SIZE };
+    currentPage.value = safePage;
     return;
   }
 
@@ -127,11 +133,12 @@ async function fetchProducts(page: number, append: boolean) {
       `/products?${params}`
     );
     if (requestId !== productsRequestId) return;
-    products.value = append ? [...products.value, ...(data.products ?? [])] : (data.products ?? []);
+    products.value = data.products ?? [];
     pagination.value = data.pagination ?? null;
+    if (pagination.value?.page) currentPage.value = pagination.value.page;
   } catch {
     if (requestId !== productsRequestId) return;
-    products.value = append ? products.value : [];
+    products.value = [];
     pagination.value = null;
   }
 }
@@ -139,7 +146,7 @@ async function fetchProducts(page: number, append: boolean) {
 async function loadSearch() {
   loading.value = true;
   try {
-    await fetchProducts(1, false);
+    await fetchProducts(currentPage.value);
   } catch {
     products.value = [];
     pagination.value = null;
@@ -148,20 +155,12 @@ async function loadSearch() {
   }
 }
 
-async function loadMore() {
-  if (loading.value || loadingMore.value || !hasMore.value) return;
-  loadingMore.value = true;
-  const requestId = productsRequestId;
-  try {
-    await fetchProducts((pagination.value?.page ?? 1) + 1, true);
-  } catch {
-    /* keep existing list */
-  } finally {
-    if (requestId === productsRequestId) loadingMore.value = false;
-  }
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  void router.replace({ path: '/search', query: buildQuery({ page: String(page) }) });
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-const { sentinel: loadMoreSentinel } = useInfiniteScroll(loadMore);
 
 function commitQuery(raw: string, immediate = false, fullyNormalize = false) {
   const cleaned = fullyNormalize ? normalizeSearchText(raw) : stripInvisibleChars(raw);
@@ -169,9 +168,10 @@ function commitQuery(raw: string, immediate = false, fullyNormalize = false) {
   const forUrl = normalizeSearchText(cleaned);
   if (debounceTimer) clearTimeout(debounceTimer);
   const run = () => {
+    currentPage.value = 1;
     void router.replace({
       path: '/search',
-      query: buildQuery({ q: forUrl || undefined }),
+      query: buildQuery({ q: forUrl || undefined, page: '1' }),
     });
   };
   if (immediate) run();
@@ -197,16 +197,18 @@ function onQuerySubmit() {
 
 function setSort(next: SortMode) {
   sort.value = next;
-  const overrides: Record<string, string | undefined> = { sort: next };
+  currentPage.value = 1;
+  const overrides: Record<string, string | undefined> = { sort: next, page: '1' };
   if (next !== 'discount') overrides.discounted = '0';
   void router.replace({ path: '/search', query: buildQuery(overrides) });
 }
 
 function setInStock(next: boolean) {
   onlyInStock.value = next;
+  currentPage.value = 1;
   void router.replace({
     path: '/search',
-    query: buildQuery({ inStock: next ? '1' : '0' }),
+    query: buildQuery({ inStock: next ? '1' : '0', page: '1' }),
   });
 }
 
@@ -217,6 +219,7 @@ watch(
     route.query.featured,
     route.query.sort,
     route.query.inStock,
+    route.query.page,
   ],
   () => {
     syncFromRoute();
@@ -284,14 +287,11 @@ usePageSeo(() => ({
 
     <ProductCardList v-if="!loading" :products="products" />
 
-    <div
-      v-if="!loading && products.length && (hasMore || loadingMore)"
-      class="py-6 flex flex-col items-center gap-2"
-    >
-      <div ref="loadMoreSentinel" class="h-1 w-full" aria-hidden="true" />
-      <LoadingSpinner :show="loadingMore" />
-      <p v-if="loadingMore" class="text-xs text-gray-400">در حال بارگذاری محصولات بیشتر…</p>
-    </div>
+    <AppPagination
+      v-if="!loading && products.length"
+      :pagination="pagination"
+      @update:page="goToPage"
+    />
 
     <EmptyCatalogScene
       v-if="!loading && !products.length"

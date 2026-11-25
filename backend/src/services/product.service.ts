@@ -509,7 +509,7 @@ export class ProductService {
     image?: string | null;
     images?: string[];
     unit?: string;
-    clothingMeta?: unknown;
+    clothingMeta?: Prisma.InputJsonValue | null;
     tireMeta?: TireMetaInput | null;
     tireWidth?: number | null;
     tireAspect?: number | null;
@@ -538,7 +538,8 @@ export class ProductService {
     isHomeDeal?: boolean;
     isHomeFeatured?: boolean;
   }) {
-    const { images, image, productionDate, expiryDate, barcode, categoryIds, tagIds, tireMeta, ...rest } = data;
+    const { images, image, productionDate, expiryDate, barcode, categoryIds, tagIds, tireMeta, clothingMeta, ...rest } =
+      data;
     const imageList = normalizeImages(images, image);
     const slug = slugify(data.name) + '-' + Date.now().toString(36);
     const resolvedCategoryIds = this.resolveCategoryIds(categoryIds, rest.categoryId);
@@ -550,6 +551,8 @@ export class ProductService {
         ...rest,
         ...tireFields,
         tireMeta: tireFields.tireMeta as Prisma.InputJsonValue,
+        clothingMeta:
+          clothingMeta === null ? Prisma.JsonNull : clothingMeta === undefined ? undefined : clothingMeta,
         categoryId: resolvedCategoryIds[0],
         tagId: resolvedTagIds[0] ?? null,
         barcode: barcode?.trim() || null,

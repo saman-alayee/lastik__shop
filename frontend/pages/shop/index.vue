@@ -17,8 +17,8 @@ const pagination = ref<Pagination | null>(null);
 const facets = ref<TireFilterFacets | null>(null);
 const facetsLoading = ref(true);
 const loading = ref(false);
-const loadingMore = ref(false);
 const showMobileFilters = ref(false);
+const currentPage = ref(1);
 /** Ignore stale responses when filters/query change quickly. */
 let productsRequestId = 0;
 
@@ -115,6 +115,7 @@ function buildQueryFromState(): Record<string, string> {
   const term = normalizeSearchText(query.value);
   if (term) next.q = term;
   if (sort.value) next.sort = sort.value;
+  if (currentPage.value > 1) next.page = String(currentPage.value);
   return next;
 }
 
@@ -127,9 +128,12 @@ function syncFromRoute() {
   } else {
     sort.value = 'price_asc';
   }
+  const routePage = Number(route.query.page);
+  currentPage.value = Number.isFinite(routePage) && routePage > 1 ? Math.floor(routePage) : 1;
 }
 
-function replaceRoute() {
+function replaceRoute(resetPage = true) {
+  if (resetPage) currentPage.value = 1;
   void router.replace({ path: '/shop', query: buildQueryFromState() });
 }
 
@@ -137,6 +141,7 @@ function clearFilters() {
   filters.value = {};
   query.value = '';
   sort.value = 'price_asc';
+  currentPage.value = 1;
   void router.replace({ path: '/shop', query: { sort: 'price_asc' } });
 }
 
@@ -152,7 +157,7 @@ async function loadFacets() {
   }
 }
 
-async function fetchProducts(page: number, append: boolean) {
+async function fetchProducts(page: number) {
   const params = new URLSearchParams({
     limit: String(PAGE_SIZE),
     page: String(page),
@@ -190,45 +195,35 @@ async function fetchProducts(page: number, append: boolean) {
     params.set('homeFeatured', 'true');
   }
 
-  const requestId = append ? productsRequestId : ++productsRequestId;
-  loading.value = !append;
-  if (append) loadingMore.value = true;
+  const requestId = ++productsRequestId;
+  loading.value = true;
   try {
     const { data } = await api.get<{ products: Product[]; pagination: Pagination }>(
       `/products?${params}`
     );
     if (requestId !== productsRequestId) return;
-    products.value = append ? [...products.value, ...(data.products ?? [])] : (data.products ?? []);
+    products.value = data.products ?? [];
     pagination.value = data.pagination ?? null;
+    if (pagination.value?.page) currentPage.value = pagination.value.page;
   } catch {
     if (requestId !== productsRequestId) return;
-    if (!append) {
-      products.value = [];
-      pagination.value = null;
-    }
+    products.value = [];
+    pagination.value = null;
   } finally {
-    if (requestId === productsRequestId) {
-      loading.value = false;
-      loadingMore.value = false;
-    }
+    if (requestId === productsRequestId) loading.value = false;
   }
 }
 
-const hasMore = computed(() => {
-  const p = pagination.value;
-  return !!p && p.page < p.totalPages;
-});
-
-async function loadFirst() {
-  await fetchProducts(1, false);
+async function loadPage() {
+  await fetchProducts(currentPage.value);
 }
 
-async function loadMore() {
-  if (loading.value || loadingMore.value || !hasMore.value) return;
-  await fetchProducts((pagination.value?.page ?? 1) + 1, true);
+function goToPage(page: number) {
+  if (page === currentPage.value) return;
+  currentPage.value = page;
+  replaceRoute(false);
+  if (import.meta.client) window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-const { sentinel: loadMoreSentinel } = useInfiniteScroll(loadMore);
 
 let filterDebounce: ReturnType<typeof setTimeout> | null = null;
 
@@ -261,7 +256,7 @@ watch(
   () => route.query,
   () => {
     syncFromRoute();
-    void loadFirst();
+    void loadPage();
   },
   { immediate: true }
 );
@@ -324,13 +319,11 @@ usePageSeo(() => ({
         <LoadingSpinner :show="loading" />
         <ProductCardList v-if="!loading" :products="products" />
 
-        <div
-          v-if="!loading && products.length && (hasMore || loadingMore)"
-          class="flex flex-col items-center gap-2 py-6"
-        >
-          <div ref="loadMoreSentinel" class="h-1 w-full" aria-hidden="true" />
-          <LoadingSpinner :show="loadingMore" />
-        </div>
+        <AppPagination
+          v-if="!loading && products.length"
+          :pagination="pagination"
+          @update:page="goToPage"
+        />
 
         <EmptyCatalogScene
           v-if="!loading && !products.length"

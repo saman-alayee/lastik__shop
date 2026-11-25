@@ -2,7 +2,7 @@
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
-  ENAMAD,
+  ENAMAD_HTML,
   SITE_NAME,
   SOCIAL_LINKS,
   STORE_HOURS,
@@ -113,8 +113,8 @@ usePageSeo({
       </div>
       <div class="contact__intro-photo">
         <img
-          src="/images/tire/hero-warehouse.jpg"
-          alt="انبار لاستیک‌شاپ"
+          src="/images/products/nexen/catalog-05.jpg"
+          alt="لاستیک واقعی خودرو"
           width="720"
           height="480"
           loading="lazy"
@@ -177,21 +177,7 @@ usePageSeo({
         </p>
 
         <div class="contact__foot">
-          <a
-            v-if="ENAMAD.href"
-            :href="ENAMAD.href"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="نماد اعتماد الکترونیکی"
-          >
-            <img
-              src="/enamad.png"
-              alt="نماد اعتماد الکترونیکی"
-              width="125"
-              height="136"
-              class="contact__enamad"
-            />
-          </a>
+          <div class="contact__enamad" v-html="ENAMAD_HTML" />
           <NuxtLink to="/shop" class="contact__shop">
             بازگشت به فروشگاه
             <AppIcon name="lucide:arrow-left" size="sm" />

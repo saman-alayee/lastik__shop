@@ -4,6 +4,8 @@ import { normalizePhoneInput } from '~/utils/normalize';
 
 const authStore = useAuthStore();
 const route = useRoute();
+const { resendLeft, resendClock, canResend, startResendTimer, applyCooldownFromError } =
+  useOtpResendTimer();
 
 type Step = 'phone' | 'otp';
 
@@ -12,8 +14,6 @@ const phone = ref('');
 const otp = ref('');
 const info = ref('');
 const error = ref('');
-const resendLeft = ref(0);
-let resendTimer: ReturnType<typeof setInterval> | null = null;
 
 const redirect = computed(() => (route.query.redirect as string) || '');
 const maskedPhone = computed(() => {
@@ -21,33 +21,12 @@ const maskedPhone = computed(() => {
   if (digits.length < 11) return phone.value;
   return `${digits.slice(0, 4)}***${digits.slice(-4)}`;
 });
-const resendClock = computed(() => {
-  const minutes = String(Math.floor(resendLeft.value / 60)).padStart(2, '0');
-  const seconds = String(resendLeft.value % 60).padStart(2, '0');
-  return `${minutes}:${seconds}`;
-});
 
 function safeRedirectTarget(raw: string) {
   if (!raw.startsWith('/') || raw.startsWith('//')) return '/profile';
   if (raw.startsWith('/admin')) return '/profile';
   return raw;
 }
-
-function clearResendTimer() {
-  if (resendTimer) clearInterval(resendTimer);
-  resendTimer = null;
-}
-
-function startResendTimer() {
-  clearResendTimer();
-  resendLeft.value = 120;
-  resendTimer = setInterval(() => {
-    resendLeft.value -= 1;
-    if (resendLeft.value <= 0) clearResendTimer();
-  }, 1000);
-}
-
-onUnmounted(clearResendTimer);
 
 onMounted(async () => {
   authStore.init();
@@ -75,6 +54,7 @@ function goBack() {
 
 async function sendCode() {
   error.value = '';
+  if (!canResend.value && step.value === 'otp') return;
   if (!isValidMobile(phone.value)) {
     error.value = 'فقط شماره موبایل ۱۱ رقمی وارد کنید (مثل ۰۹۱۲۳۴۵۶۷۸۹)';
     return;
@@ -87,6 +67,8 @@ async function sendCode() {
     startResendTimer();
   } catch (e: unknown) {
     error.value = e instanceof Error ? e.message : 'شماره موبایل نامعتبر است';
+    applyCooldownFromError(e);
+    if (step.value !== 'otp') step.value = 'otp';
   }
 }
 
@@ -103,7 +85,7 @@ async function submitCode() {
 }
 
 async function resend() {
-  if (resendLeft.value > 0) return;
+  if (!canResend.value || authStore.loading) return;
   await sendCode();
 }
 
@@ -163,9 +145,13 @@ definePageMeta({ layout: false });
 
       <p v-if="error" class="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600">{{ error }}</p>
 
-      <button type="submit" class="gate-cta" :disabled="authStore.loading">
-        <span>{{ authStore.loading ? 'در حال ارسال...' : 'ادامه با پیامک' }}</span>
-        <AppIcon v-if="!authStore.loading" name="lucide:chevron-left" size="sm" />
+      <button type="submit" class="gate-cta" :disabled="authStore.loading || !canResend">
+        <span>
+          <template v-if="authStore.loading">در حال ارسال...</template>
+          <template v-else-if="!canResend">ارسال مجدد تا {{ resendClock }}</template>
+          <template v-else>ادامه با پیامک</template>
+        </span>
+        <AppIcon v-if="!authStore.loading && canResend" name="lucide:chevron-left" size="sm" />
       </button>
 
       <p class="text-center text-xs leading-6 text-slate-400">
@@ -203,11 +189,11 @@ definePageMeta({ layout: false });
 
       <button
         type="button"
-        class="text-sm text-slate-500 disabled:opacity-50"
-        :disabled="resendLeft > 0 || authStore.loading"
+        class="text-sm font-semibold text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+        :disabled="!canResend || authStore.loading"
         @click="resend"
       >
-        <template v-if="resendLeft > 0">ارسال مجدد تا {{ resendClock }}</template>
+        <template v-if="!canResend">ارسال مجدد تا {{ resendClock }}</template>
         <template v-else>ارسال مجدد کد</template>
       </button>
 

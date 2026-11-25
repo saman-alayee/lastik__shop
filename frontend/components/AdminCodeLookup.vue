@@ -88,25 +88,30 @@ onMounted(() => {
 
 <template>
   <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
-      <div class="min-w-0 flex-1">
-        <label class="mb-1 block text-sm font-medium text-slate-700">جستجوی کد محصول / سفارش / مشتری</label>
+    <div>
+      <label class="mb-1 block text-sm font-medium text-slate-700">جستجوی کد محصول / سفارش / مشتری</label>
+      <div class="flex items-center gap-2">
         <input
           v-model="query"
           type="search"
-          class="input-field"
+          class="input-field min-w-0 flex-1"
           :autofocus="autofocus"
           placeholder="مثلاً ۵۶۰ یا HM-2026… یا نام/موبایل"
           dir="auto"
           @keyup.enter="runSearch"
         />
-        <p class="mt-1 text-xs leading-5 text-slate-400">
-          کد محصول را بزنید تا ببینید چیست و مال کدام مشتری/سفارش است.
-        </p>
+        <button
+          type="button"
+          class="btn-primary inline-flex h-[2.75rem] shrink-0 items-center justify-center px-5"
+          :disabled="loading"
+          @click="runSearch"
+        >
+          {{ loading ? '...' : 'جستجو' }}
+        </button>
       </div>
-      <button type="button" class="btn-primary shrink-0 px-5" :disabled="loading" @click="runSearch">
-        {{ loading ? '...' : 'جستجو' }}
-      </button>
+      <p class="mt-1 text-xs leading-5 text-slate-400">
+        کد محصول را بزنید تا ببینید چیست و مال کدام مشتری/سفارش است.
+      </p>
     </div>
 
     <p v-if="error" class="mt-3 text-sm text-red-600">{{ error }}</p>

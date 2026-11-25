@@ -87,7 +87,7 @@ function navActive(to: string) {
               <AppIcon :name="catalogNavOpen ? 'lucide:x' : 'lucide:menu'" size="lg" />
             </button>
             <div class="hidden lg:block">
-              <AppLogo size="sm" link light />
+              <AppLogo size="md" link full light />
             </div>
           </div>
 
@@ -107,12 +107,12 @@ function navActive(to: string) {
           </nav>
 
           <div v-else class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 lg:hidden">
-            <AppLogo size="lg" link :light="isLightOnHero" :show-text="false" />
+            <AppLogo size="sm" link full light />
           </div>
 
           <div class="flex items-center gap-0.5 md:gap-1 z-10 text-white">
             <div class="lg:hidden">
-              <AppLogo size="sm" link light :show-text="false" />
+              <AppLogo size="sm" link full light />
             </div>
             <NuxtLink to="/cart" class="relative p-2" aria-label="سبد خرید">
               <AppIcon name="lucide:shopping-cart" size="lg" />

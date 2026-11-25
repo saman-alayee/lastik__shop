@@ -57,13 +57,12 @@ function goBack() {
         @click="goHome"
       >
         <img
-          src="/logo.svg"
+          src="/logo-full-dark.png"
           :alt="SITE_NAME"
-          class="h-11 w-11 object-contain"
-          width="44"
-          height="44"
+          class="h-12 w-auto max-w-[13rem] object-contain"
+          width="280"
+          height="96"
         />
-        <span class="text-base font-black tracking-tight text-white">{{ SITE_NAME }}</span>
       </button>
     </template>
   </ErrorTireScene>
