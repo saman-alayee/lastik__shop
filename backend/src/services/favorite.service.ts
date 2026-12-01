@@ -1,24 +1,47 @@
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
+import { buildPaginationMeta } from '../utils/pagination';
 import { productService } from './product.service';
 
 export class FavoriteService {
-  async list(userId: string) {
-    const favorites = await prisma.favorite.findMany({
-      where: { userId },
-      include: {
-        product: {
-          include: {
-            category: { select: { id: true, name: true, slug: true } },
-            images: { orderBy: { sortOrder: 'asc' } },
-            tag: { select: { id: true, name: true, slug: true, icon: true } },
-          },
+  async list(userId: string, opts?: { page?: number; limit?: number }) {
+    const include = {
+      product: {
+        include: {
+          category: { select: { id: true, name: true, slug: true } },
+          images: { orderBy: { sortOrder: 'asc' as const } },
+          tag: { select: { id: true, name: true, slug: true, icon: true } },
         },
       },
-      orderBy: { createdAt: 'desc' },
-    });
+    };
 
-    return favorites.map((f) => productService.formatProductPublic(f.product));
+    if (!opts?.page) {
+      const favorites = await prisma.favorite.findMany({
+        where: { userId },
+        include,
+        orderBy: { createdAt: 'desc' },
+      });
+      return favorites.map((f) => productService.formatProductPublic(f.product));
+    }
+
+    const page = Math.max(1, opts.page);
+    const limit = Math.min(Math.max(opts.limit ?? 24, 1), 50);
+    const where = { userId };
+    const [total, favorites] = await Promise.all([
+      prisma.favorite.count({ where }),
+      prisma.favorite.findMany({
+        where,
+        include,
+        orderBy: { createdAt: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    return {
+      products: favorites.map((f) => productService.formatProductPublic(f.product)),
+      pagination: buildPaginationMeta(total, page, limit),
+    };
   }
 
   async sync(userId: string, productIds: string[]) {

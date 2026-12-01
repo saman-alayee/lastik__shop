@@ -33,10 +33,38 @@ router.get(
 );
 
 router.get(
+  '/models',
+  asyncHandler(async (req, res) => {
+    const page = req.query.page ? Number(req.query.page) : 1;
+    const limit = req.query.limit ? Number(req.query.limit) : 24;
+    const makeSlug = typeof req.query.make === 'string' ? req.query.make : undefined;
+    const result = await vehicleService.listModelsPaginated({
+      page: Number.isFinite(page) ? page : 1,
+      limit: Number.isFinite(limit) ? limit : 24,
+      makeSlug,
+    });
+    successResponse(res, result);
+  })
+);
+
+router.get(
   '/sizes',
-  asyncHandler(async (_req, res) => {
-    const sizes = await vehicleService.listSizes(false);
-    successResponse(res, sizes);
+  asyncHandler(async (req, res) => {
+    const page = req.query.page ? Number(req.query.page) : undefined;
+    const limit = req.query.limit ? Number(req.query.limit) : undefined;
+    // Widgets need the full size list; paginate only when page is requested.
+    if (!page) {
+      const all = await vehicleService.listSizes(false, { page: 1, limit: 500 });
+      successResponse(res, all.sizes);
+      return;
+    }
+    successResponse(
+      res,
+      await vehicleService.listSizes(false, {
+        page: Number.isFinite(page) ? page : 1,
+        limit: Number.isFinite(limit as number) ? (limit as number) : 50,
+      })
+    );
   })
 );
 

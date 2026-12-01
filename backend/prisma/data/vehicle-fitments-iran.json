@@ -1,0 +1,966 @@
+{
+  "source": "Aggregated OEM tables from kalantire / coraltire / hamgamtire (Iran market)",
+  "makes": [
+    {
+      "slug": "iran-khodro",
+      "name": "ایران‌خودرو",
+      "nameEn": "Iran Khodro",
+      "logo": "/images/cars/ikco-make.png",
+      "sortOrder": 1,
+      "models": [
+        {
+          "slug": "206",
+          "name": "پژو ۲۰۶",
+          "nameEn": "206",
+          "image": "/images/cars/peugeot-206.png",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            },
+            {
+              "label": "205/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "206-sd",
+          "name": "۲۰۶ SD",
+          "nameEn": "206 SD",
+          "image": "/images/cars/peugeot-206-sd.png",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "207",
+          "name": "پژو ۲۰۷",
+          "nameEn": "207",
+          "image": "/images/cars/peugeot-207.png",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "185/65R15",
+              "standard": true,
+              "note": "اتوماتیک / رینگ آلومینیومی"
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            },
+            {
+              "label": "195/55R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "405",
+          "name": "پژو ۴۰۵",
+          "nameEn": "405",
+          "image": "/images/cars/peugeot-405.png",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            },
+            {
+              "label": "205/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "pars",
+          "name": "پژو پارس",
+          "nameEn": "Pars",
+          "image": "/images/cars/peugeot-pars.png",
+          "sortOrder": 5,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "185/65R15",
+              "standard": true,
+              "note": "رینگ آلومینیومی"
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            },
+            {
+              "label": "195/65R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "samand-lx",
+          "name": "سمند LX",
+          "nameEn": "Samand LX",
+          "image": "/images/cars/samand-lx.png",
+          "sortOrder": 6,
+          "sizes": [
+            {
+              "label": "185/65R15",
+              "standard": true
+            },
+            {
+              "label": "195/60R15",
+              "standard": false
+            },
+            {
+              "label": "205/60R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "soren",
+          "name": "سورن",
+          "nameEn": "Soren",
+          "image": "/images/cars/samand-lx.png",
+          "sortOrder": 7,
+          "sizes": [
+            {
+              "label": "185/65R15",
+              "standard": true
+            },
+            {
+              "label": "195/60R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "dena",
+          "name": "دنا",
+          "nameEn": "Dena",
+          "image": "/images/cars/dena.png",
+          "sortOrder": 8,
+          "sizes": [
+            {
+              "label": "185/65R15",
+              "standard": true
+            },
+            {
+              "label": "195/60R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "dena-plus",
+          "name": "دنا پلاس",
+          "nameEn": "Dena Plus",
+          "image": "/images/cars/dena-plus.png",
+          "sortOrder": 9,
+          "sizes": [
+            {
+              "label": "195/60R15",
+              "standard": true
+            },
+            {
+              "label": "205/55R16",
+              "standard": true,
+              "note": "توربو / رینگ ۱۶"
+            },
+            {
+              "label": "205/50R16",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "rana",
+          "name": "رانا",
+          "nameEn": "Rana",
+          "image": "/images/cars/peugeot-206.png",
+          "sortOrder": 10,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "185/65R15",
+              "standard": true,
+              "note": "رانا پلاس"
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "tara",
+          "name": "تارا",
+          "nameEn": "Tara",
+          "image": "/images/cars/tara.png",
+          "sortOrder": 11,
+          "sizes": [
+            {
+              "label": "195/60R15",
+              "standard": true,
+              "note": "دنده‌ای"
+            },
+            {
+              "label": "205/55R16",
+              "standard": true,
+              "note": "اتوماتیک"
+            },
+            {
+              "label": "215/55R16",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "tondar-90",
+          "name": "تندر ۹۰",
+          "nameEn": "Tondar 90",
+          "image": "/images/cars/tondar-90.png",
+          "sortOrder": 12,
+          "sizes": [
+            {
+              "label": "185/65R15",
+              "standard": true
+            },
+            {
+              "label": "195/60R15",
+              "standard": false
+            },
+            {
+              "label": "205/60R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "haima-s5",
+          "name": "هایما S5",
+          "nameEn": "Haima S5",
+          "image": "/images/cars/haima-s7.png",
+          "sortOrder": 13,
+          "sizes": [
+            {
+              "label": "215/65R16",
+              "standard": true
+            },
+            {
+              "label": "215/60R17",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "haima-s7",
+          "name": "هایما S7",
+          "nameEn": "Haima S7",
+          "image": "/images/cars/haima-s7.png",
+          "sortOrder": 14,
+          "sizes": [
+            {
+              "label": "235/65R17",
+              "standard": true
+            },
+            {
+              "label": "235/55R17",
+              "standard": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "saipa",
+      "name": "سایپا",
+      "nameEn": "Saipa",
+      "logo": "/images/cars/saipa-make.png",
+      "sortOrder": 2,
+      "models": [
+        {
+          "slug": "pride",
+          "name": "پراید",
+          "nameEn": "Pride",
+          "image": "/images/cars/pride-all.png",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "165/65R13",
+              "standard": true
+            },
+            {
+              "label": "175/70R13",
+              "standard": false
+            },
+            {
+              "label": "175/60R13",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "tiba",
+          "name": "تیبا",
+          "nameEn": "Tiba",
+          "image": "/images/cars/tiba-sedan.png",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "175/70R13",
+              "standard": true
+            },
+            {
+              "label": "185/65R14",
+              "standard": false
+            },
+            {
+              "label": "185/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "saina",
+          "name": "ساینا",
+          "nameEn": "Saina",
+          "image": "/images/cars/saina.png",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "185/60R14",
+              "standard": true
+            },
+            {
+              "label": "185/65R14",
+              "standard": false
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "quick",
+          "name": "کوییک",
+          "nameEn": "Quick",
+          "image": "/images/cars/quick.png",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "185/65R14",
+              "standard": true
+            },
+            {
+              "label": "195/60R14",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "shahin",
+          "name": "شاهین",
+          "nameEn": "Shahin",
+          "image": "/images/cars/shahin.png",
+          "sortOrder": 5,
+          "sizes": [
+            {
+              "label": "185/65R15",
+              "standard": true
+            },
+            {
+              "label": "195/60R15",
+              "standard": false
+            },
+            {
+              "label": "205/60R15",
+              "standard": false
+            }
+          ]
+        },
+        {
+          "slug": "cerato",
+          "name": "سراتو",
+          "nameEn": "Cerato",
+          "image": "/images/cars/cerato.png?v=2",
+          "sortOrder": 6,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            },
+            {
+              "label": "215/45R17",
+              "standard": false
+            },
+            {
+              "label": "225/45R17",
+              "standard": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "mvm",
+      "name": "مدیران خودرو",
+      "nameEn": "MVM / Chery",
+      "logo": "/images/cars/mvm-make.png",
+      "sortOrder": 3,
+      "models": [
+        {
+          "slug": "x22",
+          "name": "ام‌وی‌ام X22",
+          "nameEn": "X22",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            },
+            {
+              "label": "215/55R16",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/x22.png?v=2"
+        },
+        {
+          "slug": "x33",
+          "name": "ام‌وی‌ام X33",
+          "nameEn": "X33",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "215/65R16",
+              "standard": true
+            },
+            {
+              "label": "215/60R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/x33.png?v=2"
+        },
+        {
+          "slug": "arizo6",
+          "name": "آریزو ۶",
+          "nameEn": "Arrizo 6",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "205/50R17",
+              "standard": true
+            },
+            {
+              "label": "215/50R17",
+              "standard": false
+            },
+            {
+              "label": "205/55R16",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/arizo6.png?v=2"
+        },
+        {
+          "slug": "tiggo7",
+          "name": "تیگو ۷",
+          "nameEn": "Tiggo 7",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "225/60R18",
+              "standard": true
+            },
+            {
+              "label": "225/55R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/tiggo7.png?v=2"
+        },
+        {
+          "slug": "tiggo8",
+          "name": "تیگو ۸",
+          "nameEn": "Tiggo 8",
+          "sortOrder": 5,
+          "sizes": [
+            {
+              "label": "235/50R19",
+              "standard": true
+            },
+            {
+              "label": "235/55R19",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/tiggo8.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "jac",
+      "name": "کرمان موتور",
+      "nameEn": "JAC / KMC",
+      "logo": "/images/cars/jac-s5.png",
+      "sortOrder": 4,
+      "models": [
+        {
+          "slug": "j5",
+          "name": "جک J5",
+          "nameEn": "JAC J5",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            },
+            {
+              "label": "195/65R15",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/jac-j5.png?v=2"
+        },
+        {
+          "slug": "s3",
+          "name": "جک S3",
+          "nameEn": "JAC S3",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            }
+          ],
+          "image": "/images/cars/jac-s3.png?v=2"
+        },
+        {
+          "slug": "s5",
+          "name": "جک S5",
+          "nameEn": "JAC S5",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "225/55R18",
+              "standard": true
+            },
+            {
+              "label": "225/60R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/jac-s5.png?v=2"
+        },
+        {
+          "slug": "k7",
+          "name": "کی‌ام‌سی K7",
+          "nameEn": "KMC K7",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "235/60R18",
+              "standard": true
+            },
+            {
+              "label": "245/60R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/kmc-k7.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "hyundai",
+      "name": "هیوندای",
+      "nameEn": "Hyundai",
+      "logo": "/images/cars/hyundai-make.png",
+      "sortOrder": 5,
+      "models": [
+        {
+          "slug": "elantra",
+          "name": "النترا",
+          "nameEn": "Elantra",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            },
+            {
+              "label": "225/45R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/elantra.png?v=2"
+        },
+        {
+          "slug": "santafe",
+          "name": "سانتافه",
+          "nameEn": "Santa Fe",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "235/60R18",
+              "standard": true
+            },
+            {
+              "label": "235/55R19",
+              "standard": false
+            },
+            {
+              "label": "245/60R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/santafe.png?v=2"
+        },
+        {
+          "slug": "tucson",
+          "name": "توسان",
+          "nameEn": "Tucson",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "225/60R17",
+              "standard": true
+            },
+            {
+              "label": "235/55R17",
+              "standard": false
+            },
+            {
+              "label": "235/60R16",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/tucson.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "kia",
+      "name": "کیا",
+      "nameEn": "Kia",
+      "logo": "/images/cars/kia-make.png",
+      "sortOrder": 6,
+      "models": [
+        {
+          "slug": "optima",
+          "name": "اپتیما",
+          "nameEn": "Optima",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "215/55R17",
+              "standard": true
+            },
+            {
+              "label": "225/55R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/optima.png?v=2"
+        },
+        {
+          "slug": "sportage",
+          "name": "اسپورتیج",
+          "nameEn": "Sportage",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "225/60R17",
+              "standard": true
+            },
+            {
+              "label": "235/55R17",
+              "standard": false
+            },
+            {
+              "label": "235/60R16",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/sportage.png?v=2"
+        },
+        {
+          "slug": "sorento",
+          "name": "سورنتو",
+          "nameEn": "Sorento",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "235/60R18",
+              "standard": true
+            },
+            {
+              "label": "245/60R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/sorento.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "toyota",
+      "name": "تویوتا",
+      "nameEn": "Toyota",
+      "logo": "/images/cars/toyota-make.png",
+      "sortOrder": 7,
+      "models": [
+        {
+          "slug": "corolla",
+          "name": "کرولا",
+          "nameEn": "Corolla",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "195/65R15",
+              "standard": true
+            },
+            {
+              "label": "205/55R16",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/corolla.png?v=2"
+        },
+        {
+          "slug": "camry",
+          "name": "کمری",
+          "nameEn": "Camry",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "215/60R16",
+              "standard": true
+            },
+            {
+              "label": "215/55R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/camry.png?v=2"
+        },
+        {
+          "slug": "rav4",
+          "name": "RAV4",
+          "nameEn": "RAV4",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "225/65R17",
+              "standard": true
+            },
+            {
+              "label": "235/55R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/rav4.png?v=2"
+        },
+        {
+          "slug": "prado",
+          "name": "پرادو",
+          "nameEn": "Prado",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "265/65R17",
+              "standard": true
+            },
+            {
+              "label": "265/60R18",
+              "standard": false
+            },
+            {
+              "label": "285/65R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/prado.png?v=2"
+        },
+        {
+          "slug": "hilux",
+          "name": "هایلوکس",
+          "nameEn": "Hilux",
+          "sortOrder": 5,
+          "sizes": [
+            {
+              "label": "265/65R17",
+              "standard": true
+            },
+            {
+              "label": "265/70R16",
+              "standard": false
+            },
+            {
+              "label": "265/60R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/hilux.png?v=2"
+        },
+        {
+          "slug": "land-cruiser",
+          "name": "لندکروزر",
+          "nameEn": "Land Cruiser",
+          "sortOrder": 6,
+          "sizes": [
+            {
+              "label": "285/60R18",
+              "standard": true
+            },
+            {
+              "label": "285/65R17",
+              "standard": false
+            },
+            {
+              "label": "265/65R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/land-cruiser.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "renault",
+      "name": "رنو",
+      "nameEn": "Renault",
+      "logo": "/images/cars/renault-make.png",
+      "sortOrder": 8,
+      "models": [
+        {
+          "slug": "megan",
+          "name": "مگان",
+          "nameEn": "Megane",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "205/55R16",
+              "standard": true
+            },
+            {
+              "label": "225/45R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/megan.png?v=2"
+        },
+        {
+          "slug": "captur",
+          "name": "کپچر",
+          "nameEn": "Captur",
+          "sortOrder": 2,
+          "sizes": [
+            {
+              "label": "205/55R17",
+              "standard": true
+            },
+            {
+              "label": "215/60R17",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/captur.png?v=2"
+        },
+        {
+          "slug": "koleos",
+          "name": "کولیوس",
+          "nameEn": "Koleos",
+          "sortOrder": 3,
+          "sizes": [
+            {
+              "label": "225/55R18",
+              "standard": true
+            },
+            {
+              "label": "235/50R19",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/koleos.png?v=2"
+        },
+        {
+          "slug": "talisman",
+          "name": "تالیسمان",
+          "nameEn": "Talisman",
+          "sortOrder": 4,
+          "sizes": [
+            {
+              "label": "225/45R18",
+              "standard": true
+            },
+            {
+              "label": "235/40R18",
+              "standard": false
+            },
+            {
+              "label": "245/40R18",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/talisman.png?v=2"
+        }
+      ]
+    },
+    {
+      "slug": "lamari",
+      "name": "لاماری",
+      "nameEn": "Lamari",
+      "logo": "/images/cars/lamari-eama.png",
+      "sortOrder": 9,
+      "models": [
+        {
+          "slug": "eama",
+          "name": "ایما",
+          "nameEn": "Eama",
+          "sortOrder": 1,
+          "sizes": [
+            {
+              "label": "235/50R19",
+              "standard": true
+            },
+            {
+              "label": "235/55R19",
+              "standard": false
+            }
+          ],
+          "image": "/images/cars/lamari-eama.png?v=2"
+        }
+      ]
+    }
+  ]
+}

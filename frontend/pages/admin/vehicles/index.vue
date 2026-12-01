@@ -133,11 +133,14 @@ async function loadAll() {
   try {
     const [makesRes, sizesRes, fitRes] = await Promise.all([
       api.get<VehicleMake[]>('/admin/vehicles/makes'),
-      api.get<TireSize[]>('/admin/tire-sizes'),
+      api.get<{ sizes: TireSize[] } | TireSize[]>('/admin/tire-sizes?page=1&limit=500'),
       api.get<VehicleFitment[]>('/admin/vehicle-fitments'),
     ]);
     makes.value = makesRes.data ?? [];
-    tireSizes.value = sizesRes.data ?? [];
+    const sizePayload = sizesRes.data;
+    tireSizes.value = Array.isArray(sizePayload)
+      ? sizePayload
+      : sizePayload?.sizes ?? [];
     fitments.value = fitRes.data ?? [];
 
     if (!expandedMakes.value.size && makes.value.length) {

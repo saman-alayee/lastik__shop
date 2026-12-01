@@ -45,7 +45,7 @@ function go(page: number) {
 
 <template>
   <div
-    v-if="pagination && pagination.totalPages > 1"
+    v-if="pagination && pagination.total > 0"
     :class="[
       'flex flex-wrap items-center justify-between gap-3',
       compact ? 'mt-4' : 'mt-6',
@@ -56,7 +56,7 @@ function go(page: number) {
       صفحه {{ formatNumber(pagination.page) }} از {{ formatNumber(pagination.totalPages) }}
     </p>
 
-    <div class="flex items-center gap-1">
+    <div v-if="pagination.totalPages > 1" class="flex items-center gap-1">
       <button
         type="button"
         class="px-2.5 py-1.5 rounded-lg text-sm border border-gray-200 bg-white text-gray-600 disabled:opacity-40 hover:bg-gray-50"

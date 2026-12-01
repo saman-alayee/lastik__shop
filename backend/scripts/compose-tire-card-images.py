@@ -9,7 +9,7 @@ import json
 import sqlite3
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_PUBLIC = ROOT / "frontend" / "public"
@@ -131,7 +131,8 @@ def draw_logo_and_size(canvas: Image.Image, size_label: str) -> None:
                 r, g, b, a = px[xx, yy]
                 if r < 45 and g < 45 and b < 45:
                     px[xx, yy] = (r, g, b, 0)
-        logo.thumbnail((150, 64), Image.Resampling.LANCZOS)
+        logo = ImageEnhance.Sharpness(logo).enhance(1.2)
+        logo.thumbnail((190, 80), Image.Resampling.LANCZOS)
 
     icon = 32
     gap = 12

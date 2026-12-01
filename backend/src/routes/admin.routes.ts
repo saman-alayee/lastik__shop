@@ -1314,8 +1314,16 @@ router.delete(
 
 router.get(
   '/tire-sizes',
-  asyncHandler(async (_req, res) => {
-    successResponse(res, await vehicleService.listSizes(true));
+  asyncHandler(async (req, res) => {
+    const page = req.query.page ? parseInt(String(req.query.page), 10) : 1;
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 30;
+    successResponse(
+      res,
+      await vehicleService.listSizes(true, {
+        page: Number.isFinite(page) ? page : 1,
+        limit: Number.isFinite(limit) ? limit : 30,
+      })
+    );
   })
 );
 
@@ -1354,7 +1362,24 @@ router.delete(
 router.get(
   '/vehicle-fitments',
   asyncHandler(async (req, res) => {
-    successResponse(res, await vehicleService.listFitments(req.query.modelId as string | undefined));
+    const page = req.query.page ? parseInt(String(req.query.page), 10) : undefined;
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : undefined;
+    // Without page: full list for admin vehicle tree. With page: paginated table API.
+    if (!page) {
+      const all = await vehicleService.listFitments(req.query.modelId as string | undefined, {
+        page: 1,
+        limit: 5000,
+      });
+      successResponse(res, all.fitments);
+      return;
+    }
+    successResponse(
+      res,
+      await vehicleService.listFitments(req.query.modelId as string | undefined, {
+        page,
+        limit: limit || 40,
+      })
+    );
   })
 );
 

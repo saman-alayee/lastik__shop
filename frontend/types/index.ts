@@ -314,6 +314,10 @@ export interface Product {
   category?: { id: string; name: string; slug: string };
   tag?: Tag | null;
   inStock: boolean;
+  /** Visible in catalog but not purchasable (temporary sales halt). */
+  salesClosed?: boolean;
+  /** Prefer this over generic out-of-stock copy when set. */
+  unavailableMessage?: string | null;
   /** True when warehouse has stock but another shopper's cart is holding it. */
   isHeld?: boolean;
   holdMessage?: string | null;

@@ -37,6 +37,25 @@ const form = reactive({
 });
 const { applied, discountAmount, refresh } = useCoupon();
 
+type CheckoutGateway = 'ZIBAL' | 'ZARINPAL';
+const paymentGateways = [
+  {
+    id: 'ZIBAL' as const,
+    label: 'زیبال',
+    hint: 'پرداخت امن آنلاین',
+    logo: '/images/payment/zibal.svg?v=official',
+    enabled: true,
+  },
+  {
+    id: 'ZARINPAL' as const,
+    label: 'زرین‌پال',
+    hint: 'به‌زودی فعال می‌شود',
+    logo: '/images/payment/zarinpal.png?v=official2',
+    enabled: false,
+  },
+] as const;
+const selectedGateway = ref<CheckoutGateway>('ZIBAL');
+
 const loading = ref(false);
 const error = ref('');
 const nameError = ref('');
@@ -57,7 +76,7 @@ function scrollToFirstError() {
 onMounted(async () => {
   void loadShippingSettings();
   if (route.query.payment === 'failed') {
-    error.value = 'پرداخت زیبال انجام نشد. اگر مبلغی کم شده باشد به حساب برمی‌گردد. می‌توانید دوباره پرداخت کنید.';
+    error.value = 'پرداخت انجام نشد. اگر مبلغی کم شده باشد به حساب برمی‌گردد. می‌توانید دوباره پرداخت کنید.';
   }
 
   authStore.init();
@@ -153,6 +172,12 @@ async function submitOrder() {
       deliveryMethod: form.deliveryMethod,
       ...manualPayload(),
     };
+
+    if (selectedGateway.value !== 'ZIBAL') {
+      error.value = 'این درگاه فعلاً فعال نیست. زیبال را انتخاب کنید.';
+      toast.error(error.value);
+      return;
+    }
 
     const { data } = await api.post<{ orderNumber: string; paymentUrl?: string }>('/orders', {
       ...payload,
@@ -306,6 +331,42 @@ useHead({
         </div>
 
         <div class="checkout__block">
+          <h2 class="checkout__block-title">درگاه پرداخت</h2>
+          <div class="checkout__gateways" role="radiogroup" aria-label="انتخاب درگاه پرداخت">
+            <label
+              v-for="gateway in paymentGateways"
+              :key="gateway.id"
+              class="checkout__gateway"
+              :class="{
+                'is-active': selectedGateway === gateway.id,
+                'is-disabled': !gateway.enabled,
+              }"
+            >
+              <input
+                v-model="selectedGateway"
+                type="radio"
+                name="payment-gateway"
+                :value="gateway.id"
+                :disabled="!gateway.enabled"
+              />
+              <img
+                :src="gateway.logo"
+                :alt="gateway.label"
+                width="120"
+                height="36"
+                class="checkout__gateway-logo"
+                decoding="async"
+              />
+              <span class="checkout__gateway-text">
+                <strong>{{ gateway.label }}</strong>
+                <small>{{ gateway.hint }}</small>
+              </span>
+              <span v-if="!gateway.enabled" class="checkout__gateway-badge">غیرفعال</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="checkout__block">
           <button
             v-if="!showNotes && !form.notes"
             type="button"
@@ -337,10 +398,10 @@ useHead({
         <button
           type="button"
           class="btn-primary checkout__pay"
-          :disabled="loading"
+          :disabled="loading || selectedGateway !== 'ZIBAL'"
           @click="submitOrder"
         >
-          {{ loading ? 'در حال اتصال...' : 'پرداخت با زیبال' }}
+          {{ loading ? 'در حال اتصال...' : 'پرداخت آنلاین' }}
         </button>
       </div>
     </div>
@@ -541,6 +602,84 @@ useHead({
 
 .checkout__ship.is-active .checkout__ship-text strong {
   color: rgb(var(--color-accent-600));
+}
+
+.checkout__gateways {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.checkout__gateway {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(var(--color-border));
+  border-radius: var(--radius-md);
+  background: rgb(var(--color-surface));
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.checkout__gateway input {
+  margin: 0;
+}
+
+.checkout__gateway.is-active {
+  border-color: rgb(var(--color-accent-500));
+  box-shadow: 0 0 0 3px rgba(var(--color-accent-500), 0.12);
+  background: rgba(var(--color-accent-500), 0.04);
+}
+
+.checkout__gateway.is-disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  background: rgb(var(--color-surface-muted));
+}
+
+.checkout__gateway-logo {
+  width: 7.5rem;
+  height: 2.4rem;
+  padding: 0.35rem 0.45rem;
+  object-fit: contain;
+  border-radius: 0.45rem;
+  background: #fff;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.checkout__gateway-text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.checkout__gateway-text strong {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: rgb(var(--color-text));
+}
+
+.checkout__gateway-text small {
+  font-size: 0.74rem;
+  color: rgb(var(--color-text-muted));
+}
+
+.checkout__gateway-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.5rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #475569;
+  font-size: 0.68rem;
+  font-weight: 800;
 }
 
 .checkout__ship-text {

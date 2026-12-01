@@ -17,17 +17,25 @@ export const STORE_MODE = 'tire' as const;
 
 export const ANNOUNCEMENT_TEXT = 'ارسال سریع به سراسر کشور | گارانتی اصالت کالا';
 
-export const CONTACT_PHONE = '02128426044';
+/** Support / sales phone (shown site-wide). */
+export const CONTACT_PHONE = '09382666700';
 export const CONTACT_EMAIL = 'info@rubberbazar.ir';
 export const STORE_HOURS = 'هر روز از ۹ صبح تا ۲۱';
 
+/** E.164 without + for messenger deep-links */
+const SUPPORT_PHONE_E164 = '989382666700';
+const SUPPORT_PHONE_LOCAL = '09382666700';
+
 export const SOCIAL_LINKS = {
-  whatsapp: 'https://wa.me/989121234567',
-  telegram: 'https://t.me/',
-  bale: 'https://ble.ir/',
+  whatsapp: `https://wa.me/${SUPPORT_PHONE_E164}`,
+  /** Opens Telegram app chat by phone when installed */
+  telegram: `tg://resolve?phone=${SUPPORT_PHONE_LOCAL.replace(/^0/, '')}`,
+  bale: `https://ble.ir/chat/?uid=${SUPPORT_PHONE_LOCAL}`,
+  rubika: `https://rubika.ir/${SUPPORT_PHONE_LOCAL}`,
+  soroush: `https://splus.ir/${SUPPORT_PHONE_LOCAL}`,
   whatsappGroup: '',
   rubikaChannel: '',
-  rubikaAdmin: '',
+  rubikaAdmin: `https://rubika.ir/${SUPPORT_PHONE_LOCAL}`,
 };
 
 export const ENAMAD = {

@@ -50,17 +50,26 @@ const socialIcons = [
     href: SOCIAL_LINKS.bale,
     label: 'بله',
     icon: null,
-    /** Official Bale app icon from ble.ir / bale.ai */
     image: '/images/social/bale.png',
     className: 'footer-social__btn--bale',
   },
+  {
+    href: SOCIAL_LINKS.rubika,
+    label: 'روبیکا',
+    icon: null,
+    image: '/images/social/rubika.svg',
+    className: 'footer-social__btn--rubika',
+  },
+  {
+    href: SOCIAL_LINKS.soroush,
+    label: 'سروش',
+    icon: null,
+    image: '/images/social/soroush.svg',
+    className: 'footer-social__btn--soroush',
+  },
 ].filter((c) => c.href);
 
-const channels = [
-  { href: SOCIAL_LINKS.whatsappGroup, label: 'گروه واتساپ' },
-  { href: SOCIAL_LINKS.rubikaChannel, label: 'کانال روبیکا' },
-  { href: SOCIAL_LINKS.rubikaAdmin, label: 'ادمین روبیکا' },
-].filter((c) => c.href);
+const channels: { href: string; label: string }[] = [];
 
 </script>
 
@@ -75,7 +84,7 @@ const channels = [
             {{ CONTACT_PHONE }}
           </p>
           <div v-if="socialIcons.length" class="footer-social mt-5">
-            <p class="footer-social__label">ما را دنبال کنید</p>
+            <p class="footer-social__label">پشتیبانی</p>
             <div class="footer-social__row">
               <a
                 v-for="item in socialIcons"
@@ -223,6 +232,18 @@ const channels = [
 
 .footer-social__btn--bale .footer-social__icon {
   background: #00b894;
+  padding: 0;
+  overflow: hidden;
+}
+
+.footer-social__btn--rubika .footer-social__icon {
+  background: #7c3aed;
+  padding: 0;
+  overflow: hidden;
+}
+
+.footer-social__btn--soroush .footer-social__icon {
+  background: #0ea5e9;
   padding: 0;
   overflow: hidden;
 }

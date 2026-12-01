@@ -50,7 +50,7 @@ const tirePairPrice = computed(() => {
   return props.product.pairPrice ?? pairPrice(unit, tireMeta.value);
 });
 const composedCardImage = computed(() =>
-  Boolean(props.product.image && String(props.product.image).includes('/nexen/cards/'))
+  Boolean(props.product.image && String(props.product.image).includes('/cards/'))
 );
 
 const cartStore = useCartStore();
@@ -112,10 +112,13 @@ onUnmounted(() => {
 
 const outOfStock = computed(() => !props.product.inStock);
 const holdLocked = computed(() => Boolean(props.product.isHeld));
+const salesClosed = computed(() => Boolean(props.product.salesClosed));
 const stockLabel = computed(() =>
-  holdLocked.value
-    ? props.product.holdMessage || 'این کالا انتخاب شده؛ در حال خرید است'
-    : 'ناموجود'
+  salesClosed.value
+    ? props.product.unavailableMessage || props.product.holdMessage || 'فروش بسته است'
+    : holdLocked.value
+      ? props.product.holdMessage || 'این کالا انتخاب شده؛ در حال خرید است'
+      : props.product.unavailableMessage || 'ناموجود'
 );
 const quantity = computed(() => cartStore.getItemQuantity(props.product.id));
 const isAdding = computed(() => cartStore.addingProductId === props.product.id);
@@ -681,6 +684,8 @@ async function handleDecrease(event: Event) {
   flex-direction: column;
   gap: 0.45rem;
   padding: 0.85rem 0.9rem 0.95rem;
+  direction: rtl;
+  text-align: right;
 }
 
 .tire-card__meta {
@@ -717,6 +722,7 @@ async function handleDecrease(event: Event) {
   font-weight: 700;
   line-height: 1.4;
   color: #0f172a;
+  text-align: right;
 }
 
 .tire-card__title:hover {

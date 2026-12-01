@@ -1,6 +1,7 @@
 /** Curated brands shown even before inventory exists for them. */
 export const FEATURED_BRANDS: { name: string; logo: string }[] = [
-  { name: 'نکسن', logo: '/images/brands/nexen-transparent.png' },
+  { name: 'نکسن', logo: '/images/brands/nexen-transparent.png?v=2' },
+  { name: 'ویندفورس', logo: '/images/brands/windforce-transparent.png?v=2' },
   { name: 'یزد تایر', logo: '/images/brands/yazd-transparent.png' },
   { name: 'کومهو', logo: '/images/brands/kumho-transparent.png' },
   { name: 'ایران تایر', logo: '/images/brands/iran-tire-transparent.png' },
@@ -10,10 +11,16 @@ export const FEATURED_BRANDS: { name: string; logo: string }[] = [
 
 /** Local brand logo map — keys are normalized (lowercase, no spaces/diacritics-ish). */
 export const BRAND_LOGOS: Record<string, string> = {
-  nexen: '/images/brands/nexen-transparent.png',
-  نکسن: '/images/brands/nexen-transparent.png',
-  'نکسن تایر': '/images/brands/nexen-transparent.png',
-  'nexen tire': '/images/brands/nexen-transparent.png',
+  nexen: '/images/brands/nexen-transparent.png?v=2',
+  نکسن: '/images/brands/nexen-transparent.png?v=2',
+  'نکسن تایر': '/images/brands/nexen-transparent.png?v=2',
+  'nexen tire': '/images/brands/nexen-transparent.png?v=2',
+
+  windforce: '/images/brands/windforce-transparent.png?v=2',
+  'wind force': '/images/brands/windforce-transparent.png?v=2',
+  ویندفورس: '/images/brands/windforce-transparent.png?v=2',
+  'ویند فورس': '/images/brands/windforce-transparent.png?v=2',
+  'ویندفورس تایر': '/images/brands/windforce-transparent.png?v=2',
 
   yazd: '/images/brands/yazd-transparent.png',
   'yazd tire': '/images/brands/yazd-transparent.png',

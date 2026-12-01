@@ -16,6 +16,7 @@ type InventoryRow = {
   loadSpeed?: string;
   ean: string;
   stock: number;
+  year?: number;
 };
 
 const BRAND_FA = 'نکسن';
@@ -25,6 +26,7 @@ const LOGO = '/images/brands/nexen-transparent.png';
 
 const PATTERN_IMAGES: Record<string, string> = {
   'NBLUE HD PLUS': '/images/products/nexen/dk-nblue-3.jpg',
+  'NBLUE HD': '/images/products/nexen/dk-nblue-3.jpg',
   'NPRIZ AH8': '/images/products/nexen/dk-npriz-ah8.jpg',
   'NPRIZ RH7': '/images/products/nexen/dk-npriz-ah5.jpg',
   'NFERA AU7': '/images/products/nexen/dk-nfera-au7.jpg',
@@ -65,6 +67,7 @@ function prettyPattern(raw: string) {
   const key = normalizePattern(raw);
   const map: Record<string, string> = {
     'NBLUE HD PLUS': "N'Blue HD Plus",
+    'NBLUE HD': "N'Blue HD",
     'NPRIZ AH8': "N'Priz AH8",
     'NPRIZ RH7': "N'Priz RH7",
     'NFERA AU7': "N'Fera AU7",
@@ -229,7 +232,7 @@ async function main() {
       pattern: patternLabel,
       loadIndex: load,
       speedIndex: speed,
-      year: 2025,
+      year: row.year ?? 2025,
       tubeless: true,
       runFlat: false,
       usageType: usage,
@@ -266,7 +269,7 @@ async function main() {
       tirePattern: patternLabel,
       tireLoadIndex: load,
       tireSpeedIndex: speed,
-      tireYear: 2025,
+      tireYear: row.year ?? 2025,
       tireTubeless: true,
       tireRunFlat: false,
       tireUsageType: usage,

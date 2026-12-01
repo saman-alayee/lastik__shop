@@ -15,7 +15,17 @@ router.get(
   '/',
   authenticate,
   asyncHandler(async (req, res) => {
-    const favorites = await favoriteService.list(req.user!.userId);
+    const page = req.query.page ? parseInt(String(req.query.page), 10) : undefined;
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : undefined;
+    const favorites = await favoriteService.list(
+      req.user!.userId,
+      page
+        ? {
+            page: Number.isFinite(page) ? page : 1,
+            limit: Number.isFinite(limit as number) ? (limit as number) : 24,
+          }
+        : undefined
+    );
     successResponse(res, favorites);
   })
 );

@@ -105,18 +105,20 @@ async function main() {
     });
   }
 
-  const m206 = await upsertModel(peugeot.id, '206', 'پژو ۲۰۶', '206', '/images/cars/peugeot-206.png', 1);
-  const m206sd = await upsertModel(peugeot.id, '206-sd', '۲۰۶ SD', '206 SD', '/images/cars/peugeot-206-sd.png', 2);
-  const m207 = await upsertModel(peugeot.id, '207', 'پژو ۲۰۷', '207', '/images/cars/peugeot-207.png', 3);
-  const m405 = await upsertModel(peugeot.id, '405', 'پژو ۴۰۵', '405', '/images/cars/peugeot-405.png', 4);
-  const mPars = await upsertModel(peugeot.id, 'pars', 'پژو پارس', 'Pars', '/images/cars/peugeot-pars.png', 5);
+  // 206/207/405/Pars are assembled by Iran Khodro in local market,
+  // so they should appear under ایران‌خودرو in the car-maker filter.
+  const m206 = await upsertModel(iranKhodro.id, '206', 'پژو ۲۰۶', '206', '/images/cars/peugeot-206.png', 1);
+  const m206sd = await upsertModel(iranKhodro.id, '206-sd', '۲۰۶ SD', '206 SD', '/images/cars/peugeot-206-sd.png', 2);
+  const m207 = await upsertModel(iranKhodro.id, '207', 'پژو ۲۰۷', '207', '/images/cars/peugeot-207.png', 3);
+  const m405 = await upsertModel(iranKhodro.id, '405', 'پژو ۴۰۵', '405', '/images/cars/peugeot-405.png', 4);
+  const mPars = await upsertModel(iranKhodro.id, 'pars', 'پژو پارس', 'Pars', '/images/cars/peugeot-pars.png', 5);
   const pride = await upsertModel(saipa.id, 'pride-131', 'پراید ۱۳۱', 'Pride 131', '/images/cars/pride-131.png', 1);
   const prideAll = await upsertModel(saipa.id, 'pride', 'پراید همه مدل‌ها', 'Pride', '/images/cars/pride-all.png', 2);
   const prideCompact = await upsertModel(saipa.id, 'pride-111-131', 'پراید ۱۱۱ / ۱۳۱', 'Pride 111/131', '/images/cars/pride.png', 3);
   const tibaHatch = await upsertModel(saipa.id, 'tiba-hatch', 'تیبا هاچبک', 'Tiba Hatch', '/images/cars/tiba-hatch.png', 4);
   const tibaSedan = await upsertModel(saipa.id, 'tiba-sedan', 'تیبا صندوقدار', 'Tiba Sedan', '/images/cars/tiba-sedan.png', 5);
-  const samand = await upsertModel(iranKhodro.id, 'samand-lx', 'سمند LX', 'Samand LX', '/images/cars/samand-lx.png', 1);
-  const tondar = await upsertModel(iranKhodro.id, 'tondar-90', 'تندر ۹۰', 'Tondar 90', '/images/cars/tondar-90.png', 2);
+  const samand = await upsertModel(iranKhodro.id, 'samand-lx', 'سمند LX', 'Samand LX', '/images/cars/samand-lx.png', 6);
+  const tondar = await upsertModel(iranKhodro.id, 'tondar-90', 'تندر ۹۰', 'Tondar 90', '/images/cars/tondar-90.png', 7);
 
   for (const [name, slug] of [
     ['تیپ ۱', 'tip-1'],
@@ -130,28 +132,26 @@ async function main() {
     });
   }
 
-  // هر مدل می‌تواند چند سایز استاندارد (OEM / جایگزین کارخانه) داشته باشد.
+  // OEM sizes (Iran market charts). Prefer seed-vehicle-fitments.ts for full catalog.
   const fitmentPairs: Array<{ modelId: string; sizeLabel: string; standard?: boolean }> = [
-    { modelId: m206.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: m206.id, sizeLabel: '195/60R15', standard: true },
-    { modelId: m206.id, sizeLabel: '205/55R16', standard: false },
-    { modelId: m206sd.id, sizeLabel: '185/65R15', standard: true },
+    { modelId: m206.id, sizeLabel: '185/65R14', standard: true },
+    { modelId: m206.id, sizeLabel: '195/60R14', standard: false },
+    { modelId: m206sd.id, sizeLabel: '185/65R14', standard: true },
+    { modelId: m207.id, sizeLabel: '185/65R14', standard: true },
     { modelId: m207.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: m207.id, sizeLabel: '195/60R15', standard: true },
-    { modelId: m405.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: m405.id, sizeLabel: '195/60R15', standard: true },
+    { modelId: m405.id, sizeLabel: '185/65R14', standard: true },
+    { modelId: mPars.id, sizeLabel: '185/65R14', standard: true },
     { modelId: mPars.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: mPars.id, sizeLabel: '195/65R15', standard: true },
     { modelId: pride.id, sizeLabel: '165/65R13', standard: true },
-    { modelId: pride.id, sizeLabel: '175/70R13', standard: true },
+    { modelId: pride.id, sizeLabel: '175/70R13', standard: false },
     { modelId: prideAll.id, sizeLabel: '165/65R13', standard: true },
     { modelId: prideCompact.id, sizeLabel: '165/65R13', standard: true },
-    { modelId: tibaHatch.id, sizeLabel: '185/60R14', standard: true },
-    { modelId: tibaSedan.id, sizeLabel: '185/65R14', standard: true },
+    { modelId: tibaHatch.id, sizeLabel: '175/70R13', standard: true },
+    { modelId: tibaSedan.id, sizeLabel: '175/70R13', standard: true },
     { modelId: samand.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: samand.id, sizeLabel: '205/60R14', standard: true },
+    { modelId: samand.id, sizeLabel: '195/60R15', standard: false },
     { modelId: tondar.id, sizeLabel: '185/65R15', standard: true },
-    { modelId: tondar.id, sizeLabel: '195/60R15', standard: true },
+    { modelId: tondar.id, sizeLabel: '195/60R15', standard: false },
   ];
 
   for (const [width, aspect, rim, label, slug] of [

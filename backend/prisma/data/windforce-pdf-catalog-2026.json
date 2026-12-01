@@ -1,0 +1,22 @@
+[
+  { "sku": "WF-PDF-001", "pattern": "ADVANFORS TOURING", "sizeDisplay": "165/65R13", "size": "165/65R13", "loadIndex": "77", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-002", "pattern": "ADVANFORS TOURING", "sizeDisplay": "165/70R13", "size": "165/70R13", "loadIndex": "79", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-003", "pattern": "ADVANFORS TOURING", "sizeDisplay": "165/80R13", "size": "165/80R13", "loadIndex": "83", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-004", "pattern": "ADVANFORS TOURING", "sizeDisplay": "175/70R13", "size": "175/70R13", "loadIndex": "82", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-005", "pattern": "ADVANFORS TOURING", "sizeDisplay": "185/70R13", "size": "185/70R13", "loadIndex": "86", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-006", "pattern": "ADVANFORS TOURING", "sizeDisplay": "185/65R14", "size": "185/65R14", "loadIndex": "86", "speedIndex": "H", "year": 2026 },
+  { "sku": "WF-PDF-007", "pattern": "ADVANFORS TOURING", "sizeDisplay": "185/70R14", "size": "185/70R14", "loadIndex": "88", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-008", "pattern": "ADVANFORS TOURING", "sizeDisplay": "195/70R14", "size": "195/70R14", "loadIndex": "91", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-009", "pattern": "ADVANFORS TOURING", "sizeDisplay": "205/70R14", "size": "205/70R14", "loadIndex": "95", "speedIndex": "T", "year": 2026 },
+  { "sku": "WF-PDF-010", "pattern": "ADVANFORS TOURING", "sizeDisplay": "185/65R15", "size": "185/65R15", "loadIndex": "88", "speedIndex": "H", "year": 2026 },
+  { "sku": "WF-PDF-011", "pattern": "ADVANFORS TOURING", "sizeDisplay": "195/65R15", "size": "195/65R15", "loadIndex": "91", "speedIndex": "V", "year": 2026 },
+  { "sku": "WF-PDF-012", "pattern": "ADVANFORS TOURING", "sizeDisplay": "205/65R15", "size": "205/65R15", "loadIndex": "94", "speedIndex": "V", "year": 2026 },
+  { "sku": "WF-PDF-013", "pattern": "ADVANFORS MAX", "sizeDisplay": "185R14C", "size": "185R14C", "width": 185, "aspect": 80, "rim": 14, "loadIndex": "102/100", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-014", "pattern": "ADVANFORS MAX", "sizeDisplay": "195R14C", "size": "195R14C", "width": 195, "aspect": 80, "rim": 14, "loadIndex": "106/104", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-015", "pattern": "ADVANFORS MAX", "sizeDisplay": "205/75R14C", "size": "205/75R14", "loadIndex": "109/107", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-016", "pattern": "ADVANFORS MAX", "sizeDisplay": "195/70R15C", "size": "195/70R15", "loadIndex": "104/102", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-017", "pattern": "ADVANFORS MAX", "sizeDisplay": "195R15C", "size": "195R15C", "width": 195, "aspect": 80, "rim": 15, "loadIndex": "106/104", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-018", "pattern": "ADVANFORS MAX", "sizeDisplay": "205/75R15C", "size": "205/75R15", "loadIndex": "109/107", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-019", "pattern": "ADVANFORS MAX", "sizeDisplay": "215/70R15C", "size": "215/70R15", "loadIndex": "109/107", "speedIndex": "R", "year": 2026, "commercial": true },
+  { "sku": "WF-PDF-020", "pattern": "ADVANFORS MAX", "sizeDisplay": "225/70R15C", "size": "225/70R15", "loadIndex": "112/110", "speedIndex": "R", "year": 2026, "commercial": true }
+]

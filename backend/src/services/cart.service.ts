@@ -2,6 +2,7 @@ import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { v4 as uuidv4 } from 'uuid';
 import { settingsService } from './settings.service';
+import { isProductSalesClosed, SALES_CLOSED_MESSAGE } from '../utils/tire';
 
 export class CartService {
   private lastExpireAt = 0;
@@ -109,21 +110,33 @@ export class CartService {
   async getCart(userId?: string, sessionId?: string) {
     await this.mergeGuestCartIfNeeded(userId, sessionId);
     const cart = await this.getOrCreateCart(userId, sessionId);
+    // Drop lines for products whose sale was closed while they sat in a cart.
+    const closedItemIds = cart.items
+      .filter((item) => isProductSalesClosed(item.product))
+      .map((item) => item.id);
+    if (closedItemIds.length > 0) {
+      await prisma.cartItem.deleteMany({ where: { id: { in: closedItemIds } } });
+      this.invalidateHoldCache();
+    }
+    // Viewing the cart counts as activity — renew hold so refresh/open doesn't wipe lines.
+    if (cart.items.length > closedItemIds.length) {
+      await prisma.cartItem.updateMany({
+        where: { cartId: cart.id },
+        data: { updatedAt: new Date() },
+      });
+    }
     const holdMinutes = await this.expireAllStaleCartItems();
     const fresh = await prisma.cart.findUnique({
       where: { id: cart.id },
       include: { items: { include: { product: true } } },
     });
-    const formatted = this.formatCart(fresh!, holdMinutes);
-    if ('newSessionId' in cart) {
-      (formatted as typeof formatted & { sessionId: string }).sessionId = cart.newSessionId;
-    }
-    return formatted;
+    return this.formatCart(fresh!, holdMinutes, this.resolveResponseSessionId(cart, sessionId));
   }
 
   async addItem(userId: string | undefined, sessionId: string | undefined, productId: string, quantity = 1) {
     const product = await prisma.product.findUnique({ where: { id: productId, isActive: true } });
     if (!product) throw new AppError(404, 'محصول یافت نشد');
+    if (isProductSalesClosed(product)) throw new AppError(400, SALES_CLOSED_MESSAGE);
     if (product.stock < 1) throw new AppError(400, 'موجودی کافی نیست');
 
     await this.mergeGuestCartIfNeeded(userId, sessionId);
@@ -171,11 +184,7 @@ export class CartService {
     });
 
     const holdMinutes = (await settingsService.getShipping()).cartHoldMinutes;
-    const result = this.formatCart(updatedCart!, holdMinutes);
-    if ('newSessionId' in cart) {
-      (result as typeof result & { sessionId: string }).sessionId = cart.newSessionId;
-    }
-    return result;
+    return this.formatCart(updatedCart!, holdMinutes, this.resolveResponseSessionId(cart, sessionId));
   }
 
   async updateItem(userId: string | undefined, sessionId: string | undefined, productId: string, quantity: number) {
@@ -188,6 +197,7 @@ export class CartService {
     } else {
       const product = await prisma.product.findUnique({ where: { id: productId } });
       if (!product) throw new AppError(404, 'محصول یافت نشد');
+      if (isProductSalesClosed(product)) throw new AppError(400, SALES_CLOSED_MESSAGE);
       const heldOthers = (await this.getActiveHoldQuantities(cart.id)).get(productId) ?? 0;
       const available = Math.max(0, product.stock - heldOthers);
       if (quantity > available) {
@@ -211,7 +221,7 @@ export class CartService {
     });
 
     const holdMinutes = (await settingsService.getShipping()).cartHoldMinutes;
-    return this.formatCart(updatedCart!, holdMinutes);
+    return this.formatCart(updatedCart!, holdMinutes, this.resolveResponseSessionId(cart, sessionId));
   }
 
   async removeItem(userId: string | undefined, sessionId: string | undefined, productId: string) {
@@ -225,14 +235,23 @@ export class CartService {
       include: { items: { include: { product: true } } },
     });
 
-    return this.formatCart(updatedCart!);
+    return this.formatCart(updatedCart!, undefined, this.resolveResponseSessionId(cart, sessionId));
   }
 
   async clearCart(userId?: string, sessionId?: string) {
     await this.mergeGuestCartIfNeeded(userId, sessionId);
     const cart = await this.getOrCreateCart(userId, sessionId);
     await prisma.cartItem.deleteMany({ where: { cartId: cart.id } });
-    return this.formatCart({ ...cart, items: [] });
+    return this.formatCart({ ...cart, items: [] }, undefined, this.resolveResponseSessionId(cart, sessionId));
+  }
+
+  private resolveResponseSessionId(
+    cart: { sessionId?: string | null; newSessionId?: string },
+    requestSessionId?: string
+  ): string | undefined {
+    if ('newSessionId' in cart && cart.newSessionId) return cart.newSessionId;
+    if (cart.sessionId) return cart.sessionId;
+    return requestSessionId || undefined;
   }
 
   async mergeCarts(userId: string, sessionId: string) {
@@ -276,27 +295,33 @@ export class CartService {
     await prisma.cart.delete({ where: { id: sessionCart.id } }).catch(() => undefined);
   }
 
-  private formatCart(cart: {
-    id: string;
-    items: Array<{
+  private formatCart(
+    cart: {
       id: string;
-      quantity: number;
-      updatedAt?: Date;
-      product: {
+      sessionId?: string | null;
+      items: Array<{
         id: string;
-        name: string;
-        slug: string;
-        price: { toNumber?: () => number } | number | bigint;
-        discountPrice: { toNumber?: () => number } | number | bigint | null;
-        stock: number;
-        image: string | null;
-        unit: string | null;
-        isActive: boolean;
-      };
-    }>;
-  }, holdMinutes = 30) {
+        quantity: number;
+        updatedAt?: Date;
+        product: {
+          id: string;
+          name: string;
+          slug: string;
+          price: { toNumber?: () => number } | number | bigint;
+          discountPrice: { toNumber?: () => number } | number | bigint | null;
+          stock: number;
+          image: string | null;
+          unit: string | null;
+          isActive: boolean;
+          tireMeta?: unknown;
+        };
+      }>;
+    },
+    holdMinutes = 30,
+    sessionId?: string
+  ) {
     const items = cart.items
-      .filter((item) => item.product.isActive)
+      .filter((item) => item.product.isActive && !isProductSalesClosed(item.product))
       .map((item) => {
         const price = Number(item.product.price);
         const discountPrice = item.product.discountPrice ? Number(item.product.discountPrice) : null;
@@ -328,6 +353,8 @@ export class CartService {
         ? new Date(Math.min(...touched.map((value) => value.getTime())) + holdMinutes * 60 * 1000).toISOString()
         : null;
 
+    const resolvedSessionId = sessionId || cart.sessionId || undefined;
+
     return {
       id: cart.id,
       items,
@@ -335,6 +362,7 @@ export class CartService {
       totalPrice,
       holdMinutes,
       expiresAt,
+      ...(resolvedSessionId ? { sessionId: resolvedSessionId } : {}),
     };
   }
 }

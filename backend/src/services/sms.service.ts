@@ -420,11 +420,12 @@ export class SmsService {
 
     // Pattern 590619: سفارش {0} / مشتری {1} / موبایل {2} / اقلام {3}
     if (adminBodyId) {
+      const demoPlaceholders = new Set(['09120000000']);
       const adminTargets = Array.from(
         new Set(
           [...adminPhones, ...config.adminPhones]
             .map((phone) => this.formatRecipient(phone))
-            .filter(Boolean)
+            .filter((phone) => phone && !demoPlaceholders.has(phone))
         )
       );
       await Promise.all(

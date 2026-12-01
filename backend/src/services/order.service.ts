@@ -51,6 +51,11 @@ interface CreateOrderInput {
   paymentMethod?: PaymentMethod;
 }
 
+function cleanText(value?: string | null) {
+  const v = String(value ?? '').trim();
+  return v || null;
+}
+
 function buildDeliveryAddress(input: CreateOrderInput & { address?: string }): string {
   if (input.deliveryAddress?.trim()) {
     return input.deliveryAddress.trim();
@@ -170,6 +175,50 @@ export class OrderService {
             ...(lastName ? { lastName } : {}),
           },
         });
+      }
+
+      // If user entered a fresh address at checkout, persist it in saved addresses
+      // so it is available in the next orders too.
+      if (userId && !input.addressId) {
+        const normalizedAddress = cleanText(deliveryAddress);
+        const normalizedProvince = cleanText(deliveryProvince);
+        const normalizedCity = cleanText(deliveryCity);
+        const normalizedPostal = cleanText(deliveryPostalCode);
+        const normalizedPlaque = cleanText(input.plaque);
+        const normalizedUnit = cleanText(input.unit);
+
+        if (normalizedAddress) {
+          const existingAddress = await tx.address.findFirst({
+            where: {
+              userId,
+              address: normalizedAddress,
+              province: normalizedProvince,
+              city: normalizedCity,
+              postalCode: normalizedPostal,
+              plaque: normalizedPlaque,
+              unit: normalizedUnit,
+            },
+            orderBy: { createdAt: 'desc' },
+          });
+
+          const savedAddress =
+            existingAddress ??
+            (await tx.address.create({
+              data: {
+                userId,
+                title: cleanText(input.addressTitle) || 'آدرس سفارش',
+                address: normalizedAddress,
+                province: normalizedProvince,
+                city: normalizedCity,
+                postalCode: normalizedPostal,
+                plaque: normalizedPlaque,
+                unit: normalizedUnit,
+              },
+            }));
+
+          addressId = savedAddress.id;
+          addressTitle = savedAddress.title ?? addressTitle;
+        }
       }
 
       const newOrder = await tx.order.create({

@@ -125,6 +125,7 @@ const tireSpecRows = computed(() => {
 
 const stockTone = computed(() => {
   if (props.isDemoProduct) return 'info';
+  if (props.product.salesClosed) return 'danger';
   if (props.holdLocked || (!props.inStockDisplay && props.quantity === 0)) return 'danger';
   if ((props.product.stock ?? 0) > 0 && (props.product.stock ?? 0) <= 4) return 'warn';
   return 'ok';
@@ -132,6 +133,7 @@ const stockTone = computed(() => {
 
 const stockText = computed(() => {
   if (props.isDemoProduct) return 'نمایشی — خرید غیرفعال';
+  if (props.product.salesClosed) return props.unavailableLabel || 'فروش بسته است';
   if (props.holdLocked) return props.unavailableLabel;
   if (!props.inStockDisplay && props.quantity === 0) return 'فعلاً ناموجود';
   const stock = props.product.stock ?? 0;

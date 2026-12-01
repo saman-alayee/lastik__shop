@@ -950,6 +950,13 @@ html.theme-live .border-neutral-300 {
   @apply text-[11px] font-bold text-slate-500;
 }
 
+/* Keep all admin filter inputs visually unified (search/select/date). */
+.admin-filter-field .input-field,
+.admin-filter-field .app-select__trigger {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+}
+
 .admin-filter-search {
   @apply flex min-h-[2.75rem] min-w-0 items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3;
 }

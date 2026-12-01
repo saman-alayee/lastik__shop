@@ -21,41 +21,49 @@ const phoneHref = CONTACT_PHONE ? `tel:${CONTACT_PHONE.replace(/\D/g, '')}` : ''
 const phoneDisplay = CONTACT_PHONE ? toPersianDigits(CONTACT_PHONE) : '';
 
 const channels = computed(() => {
+  const phoneValue = phoneDisplay || CONTACT_PHONE;
   const items: Channel[] = [
     {
       key: 'phone',
       label: 'تماس تلفنی',
-      value: phoneDisplay || CONTACT_PHONE,
+      value: phoneValue,
       href: phoneHref,
       icon: 'lucide:phone',
     },
     {
       key: 'whatsapp',
-      label: 'واتساپ پشتیبانی',
-      value: 'پیام سریع برای مشاوره خرید',
+      label: 'واتساپ',
+      value: phoneValue,
       href: SOCIAL_LINKS.whatsapp,
       icon: 'lucide:message-circle',
     },
     {
-      key: 'rubika-admin',
-      label: 'آیدی ادمین روبیکا',
-      value: 'Aytay_irr',
-      href: SOCIAL_LINKS.rubikaAdmin,
-      icon: 'lucide:user-round',
+      key: 'bale',
+      label: 'بله',
+      value: phoneValue,
+      href: SOCIAL_LINKS.bale,
+      icon: 'lucide:message-square',
     },
     {
-      key: 'rubika-channel',
-      label: 'کانال روبیکا',
-      value: 'aytayir',
-      href: SOCIAL_LINKS.rubikaChannel,
+      key: 'rubika',
+      label: 'روبیکا',
+      value: phoneValue,
+      href: SOCIAL_LINKS.rubika,
       icon: 'lucide:radio',
     },
     {
-      key: 'whatsapp-group',
-      label: 'گروه واتساپ',
-      value: 'خبر بار جدید و شارژ انبار',
-      href: SOCIAL_LINKS.whatsappGroup,
-      icon: 'lucide:users',
+      key: 'telegram',
+      label: 'تلگرام',
+      value: phoneValue,
+      href: SOCIAL_LINKS.telegram,
+      icon: 'lucide:send',
+    },
+    {
+      key: 'soroush',
+      label: 'سروش',
+      value: phoneValue,
+      href: SOCIAL_LINKS.soroush,
+      icon: 'lucide:messages-square',
     },
     {
       key: 'email',
@@ -166,14 +174,14 @@ usePageSeo({
             <div>
               <p class="contact__meta-label">آدرس حضوری</p>
               <p class="contact__meta-value">
-                برای دریافت آدرس، در روبیکا یا واتساپ پیام بدهید.
+                برای دریافت آدرس، در واتساپ، بله، روبیکا، تلگرام یا سروش پیام بدهید.
               </p>
             </div>
           </div>
         </div>
 
         <p class="contact__hint">
-          برای خبر شدن از بارهای جدید، عضو گروه واتساپ و کانال روبیکا شوید.
+          از طریق پیام‌رسان‌های پشتیبانی با ما در ارتباط باشید.
         </p>
 
         <div class="contact__foot">

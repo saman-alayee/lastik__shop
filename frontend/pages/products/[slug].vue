@@ -147,17 +147,21 @@ const variantStock = computed(() => {
 });
 
 const holdLocked = computed(() => Boolean(product.value?.isHeld) && quantity.value === 0);
+const salesClosed = computed(() => Boolean(product.value?.salesClosed));
 const inStockDisplay = computed(() => {
+  if (salesClosed.value) return false;
   // Already reserved in this shopper's cart — keep cart controls usable.
   if (quantity.value > 0) return true;
   if (product.value?.isHeld) return false;
   return variantStock.value > 0;
 });
-const canPurchase = computed(() => !isDemoProduct.value && inStockDisplay.value);
+const canPurchase = computed(() => !isDemoProduct.value && !salesClosed.value && inStockDisplay.value);
 const unavailableLabel = computed(() =>
-  holdLocked.value
-    ? product.value?.holdMessage || 'این کالا انتخاب شده؛ در حال خرید است'
-    : 'ناموجود'
+  salesClosed.value
+    ? product.value?.unavailableMessage || product.value?.holdMessage || 'فروش بسته است'
+    : holdLocked.value
+      ? product.value?.holdMessage || 'این کالا انتخاب شده؛ در حال خرید است'
+      : product.value?.unavailableMessage || 'ناموجود'
 );
 const addingToCart = ref(false);
 const justAdded = ref(false);

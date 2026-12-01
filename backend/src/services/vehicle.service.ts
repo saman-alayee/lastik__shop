@@ -1,6 +1,7 @@
 import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { slugify } from '../utils/helpers';
+import { buildPaginationMeta } from '../utils/pagination';
 import { formatTireSizeLabel, slugifyTireSize } from '../utils/tire';
 
 function ensureSlug(name: string, existing?: string | null) {
@@ -10,7 +11,12 @@ function ensureSlug(name: string, existing?: string | null) {
 export class VehicleService {
   async listMakes(includeInactive = false) {
     return prisma.vehicleMake.findMany({
-      where: includeInactive ? undefined : { isActive: true },
+      where: includeInactive
+        ? undefined
+        : {
+            isActive: true,
+            models: { some: { isActive: true } },
+          },
       include: {
         models: {
           where: includeInactive ? undefined : { isActive: true },
@@ -150,12 +156,27 @@ export class VehicleService {
     await prisma.vehicleTrim.delete({ where: { id } });
   }
 
-  async listSizes(includeInactive = false) {
-    return prisma.tireSize.findMany({
-      where: includeInactive ? undefined : { isActive: true },
-      orderBy: [{ rim: 'asc' }, { width: 'asc' }, { aspect: 'asc' }],
-      include: { _count: { select: { products: true, fitments: true } } },
-    });
+  async listSizes(
+    includeInactive = false,
+    opts: { page?: number; limit?: number } = {}
+  ) {
+    const page = Math.max(1, opts.page ?? 1);
+    const limit = Math.min(Math.max(opts.limit ?? 50, 1), 100);
+    const where = includeInactive ? undefined : { isActive: true };
+    const [total, items] = await Promise.all([
+      prisma.tireSize.count({ where }),
+      prisma.tireSize.findMany({
+        where,
+        orderBy: [{ rim: 'asc' }, { width: 'asc' }, { aspect: 'asc' }],
+        include: { _count: { select: { products: true, fitments: true } } },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return {
+      sizes: items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
   }
 
   async upsertSize(data: {
@@ -202,16 +223,61 @@ export class VehicleService {
     await prisma.tireSize.delete({ where: { id } });
   }
 
-  async listFitments(modelId?: string) {
-    return prisma.vehicleFitment.findMany({
-      where: modelId ? { modelId } : undefined,
-      include: {
-        tireSize: true,
-        trim: true,
-        model: { include: { make: true } },
+  async listFitments(
+    modelId?: string,
+    opts: { page?: number; limit?: number } = {}
+  ) {
+    const page = Math.max(1, opts.page ?? 1);
+    const limit = Math.min(Math.max(opts.limit ?? 50, 1), 100);
+    const where = modelId ? { modelId } : undefined;
+    const [total, items] = await Promise.all([
+      prisma.vehicleFitment.count({ where }),
+      prisma.vehicleFitment.findMany({
+        where,
+        include: {
+          tireSize: true,
+          trim: true,
+          model: { include: { make: true } },
+        },
+        orderBy: [{ isStandard: 'desc' }, { createdAt: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return {
+      fitments: items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
+  }
+
+  /** Flat model catalog for /cars page with server-side pagination. */
+  async listModelsPaginated(opts: { page?: number; limit?: number; makeSlug?: string } = {}) {
+    const page = Math.max(1, opts.page ?? 1);
+    const limit = Math.min(Math.max(opts.limit ?? 24, 1), 60);
+    const where = {
+      isActive: true,
+      make: {
+        isActive: true,
+        ...(opts.makeSlug ? { slug: opts.makeSlug } : {}),
       },
-      orderBy: [{ isStandard: 'desc' }, { createdAt: 'asc' }],
-    });
+    };
+    const [total, items] = await Promise.all([
+      prisma.vehicleModel.count({ where }),
+      prisma.vehicleModel.findMany({
+        where,
+        include: {
+          make: { select: { id: true, name: true, slug: true, logo: true } },
+          _count: { select: { fitments: true } },
+        },
+        orderBy: [{ make: { sortOrder: 'asc' } }, { sortOrder: 'asc' }, { name: 'asc' }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+    return {
+      models: items,
+      pagination: buildPaginationMeta(total, page, limit),
+    };
   }
 
   async createFitment(data: {

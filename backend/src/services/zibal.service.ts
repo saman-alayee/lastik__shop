@@ -3,6 +3,7 @@ import { config } from '../config';
 import { AppError } from '../utils/errors';
 import { cartService } from './cart.service';
 import { notificationService } from './notification.service';
+import { smsService } from './sms.service';
 
 const REQUEST_URL = 'https://gateway.zibal.ir/v1/request';
 const VERIFY_URL = 'https://gateway.zibal.ir/v1/verify';
@@ -222,6 +223,21 @@ export class ZibalService {
         orderNumber: order.orderNumber,
         status: 'NEW',
       });
+    }
+
+    // Standard checkout: notify customer + admins right after successful payment.
+    // (Hold-flow still sends the same notices later on ship-request.)
+    if (config.orderFlow !== 'hold') {
+      await smsService
+        .sendPaidOrderNotices({
+          phone: order.customerPhone,
+          customerName: order.customerName,
+          orderNumber: order.orderNumber,
+          itemNames: order.items.map((item) => item.name),
+        })
+        .catch((error) =>
+          console.error('Paid-order SMS failed:', error instanceof Error ? error.message : error)
+        );
     }
 
     return successPage(order.orderNumber);

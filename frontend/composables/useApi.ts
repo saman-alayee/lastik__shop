@@ -1,9 +1,63 @@
 import type { ApiResponse } from '~/types';
 
+const SESSION_COOKIE = 'session-id';
+const SESSION_STORAGE_KEY = 'lastik-session-id';
+/** Keep guest cart identity across browser restarts (30 days). */
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+
+function readStoredSessionId(): string | null {
+  if (!import.meta.client) return null;
+  try {
+    const value = localStorage.getItem(SESSION_STORAGE_KEY);
+    return value && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredSessionId(value: string | null) {
+  if (!import.meta.client) return;
+  try {
+    if (value) localStorage.setItem(SESSION_STORAGE_KEY, value);
+    else localStorage.removeItem(SESSION_STORAGE_KEY);
+  } catch {
+    // private mode / blocked storage
+  }
+}
+
 export function useApi() {
   const config = useRuntimeConfig();
   const authStore = useAuthStore();
   const apiBase = config.public.apiBase.trim().replace(/\/$/, '');
+
+  function useSessionCookie() {
+    return useCookie<string | null>(SESSION_COOKIE, {
+      maxAge: SESSION_MAX_AGE_SECONDS,
+      path: '/',
+      sameSite: 'lax',
+      watch: true,
+    });
+  }
+
+  function resolveSessionId(): string | null {
+    const sessionId = useSessionCookie();
+    if (sessionId.value) {
+      writeStoredSessionId(sessionId.value);
+      return sessionId.value;
+    }
+    const stored = readStoredSessionId();
+    if (stored) {
+      sessionId.value = stored;
+      return stored;
+    }
+    return null;
+  }
+
+  function persistSessionId(value: string) {
+    const sessionId = useSessionCookie();
+    sessionId.value = value;
+    writeStoredSessionId(value);
+  }
 
   async function request<T>(
     endpoint: string,
@@ -18,9 +72,9 @@ export function useApi() {
       headers['Authorization'] = `Bearer ${authStore.token}`;
     }
 
-    const sessionId = useCookie('session-id');
-    if (sessionId.value) {
-      headers['X-Session-Id'] = sessionId.value;
+    const activeSessionId = resolveSessionId();
+    if (activeSessionId) {
+      headers['X-Session-Id'] = activeSessionId;
     }
 
     const url = `${apiBase}${endpoint}`;
@@ -60,9 +114,10 @@ export function useApi() {
       throw err;
     }
 
-    // Save session ID from cart responses
-    if (data.data?.sessionId) {
-      sessionId.value = data.data.sessionId;
+    // Persist guest cart session from any cart-like payload
+    const payload = data.data as { sessionId?: string } | null | undefined;
+    if (payload?.sessionId) {
+      persistSessionId(payload.sessionId);
     }
 
     return data;

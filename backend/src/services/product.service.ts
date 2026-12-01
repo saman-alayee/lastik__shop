@@ -5,7 +5,13 @@ import { AppError } from '../utils/errors';
 import { slugify } from '../utils/helpers';
 import { searchTermsFromQuery, searchTermVariants } from '../utils/normalize';
 import { cartService } from './cart.service';
-import { computeBundlePrices, resolveTireFields, type TireMetaInput } from '../utils/tire';
+import {
+  computeBundlePrices,
+  isProductSalesClosed,
+  resolveTireFields,
+  SALES_CLOSED_MESSAGE,
+  type TireMetaInput,
+} from '../utils/tire';
 
 export const PRODUCT_HOLD_MESSAGE = 'این کالا انتخاب شده؛ در حال خرید است';
 
@@ -1242,6 +1248,7 @@ export class ProductService {
       product.tireMeta && typeof product.tireMeta === 'object'
         ? (product.tireMeta as TireMetaInput)
         : null;
+    const salesClosed = isProductSalesClosed(product);
     const bundles = computeBundlePrices(effectivePrice, tireMeta);
 
     const { productCategories, productTags, category, tag, ...restProduct } = product;
@@ -1260,9 +1267,15 @@ export class ProductService {
       stock: holds ? availableStock : product.stock,
       warehouseStock: product.stock,
       heldQuantity: heldQty,
-      inStock: availableStock > 0,
+      inStock: !salesClosed && availableStock > 0,
+      salesClosed,
       isHeld,
-      holdMessage: isHeld ? PRODUCT_HOLD_MESSAGE : null,
+      holdMessage: salesClosed ? SALES_CLOSED_MESSAGE : isHeld ? PRODUCT_HOLD_MESSAGE : null,
+      unavailableMessage: salesClosed
+        ? SALES_CLOSED_MESSAGE
+        : isHeld
+          ? PRODUCT_HOLD_MESSAGE
+          : null,
       ratingAvg: Math.round(Number(product.ratingAvg ?? 0) * 10) / 10,
       ratingCount: Number(product.ratingCount ?? 0),
       categories,

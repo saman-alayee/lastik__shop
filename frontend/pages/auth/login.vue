@@ -23,15 +23,15 @@ const maskedPhone = computed(() => {
 });
 
 function safeRedirectTarget(raw: string) {
-  if (!raw.startsWith('/') || raw.startsWith('//')) return '/profile';
-  if (raw.startsWith('/admin')) return '/profile';
+  if (!raw.startsWith('/') || raw.startsWith('//')) return '/';
+  if (raw.startsWith('/admin')) return '/';
   return raw;
 }
 
 onMounted(async () => {
   authStore.init();
   if (authStore.isLoggedIn) {
-    await navigateTo(safeRedirectTarget(redirect.value || '/profile'), { replace: true });
+    await navigateTo(safeRedirectTarget(redirect.value || '/'), { replace: true });
   }
 });
 
@@ -42,7 +42,7 @@ function isValidMobile(value: string) {
 async function afterLogin() {
   await authStore.fetchProfile().catch(() => undefined);
   await nextTick();
-  await navigateTo(safeRedirectTarget(redirect.value || '/profile'), { replace: true });
+  await navigateTo(safeRedirectTarget(redirect.value || '/'), { replace: true });
 }
 
 function goBack() {

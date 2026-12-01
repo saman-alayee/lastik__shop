@@ -18,17 +18,33 @@ def connect() -> paramiko.SSHClient:
         raise SystemExit("RUBBERBAZAR_PASS required")
     c = paramiko.SSHClient()
     c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    c.connect(
-        HOST,
-        username=USER,
-        password=PASS,
-        timeout=45,
-        banner_timeout=45,
-        auth_timeout=45,
-        allow_agent=False,
-        look_for_keys=False,
-    )
-    return c
+    last_err: Exception | None = None
+    for attempt in range(1, 5):
+        try:
+            c.connect(
+                HOST,
+                username=USER,
+                password=PASS,
+                timeout=60,
+                banner_timeout=90,
+                auth_timeout=60,
+                allow_agent=False,
+                look_for_keys=False,
+            )
+            transport = c.get_transport()
+            if transport:
+                transport.set_keepalive(20)
+            return c
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+            try:
+                c.close()
+            except Exception:
+                pass
+            c = paramiko.SSHClient()
+            c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+            time.sleep(2 * attempt)
+    raise SystemExit(f"SSH connect failed: {last_err}")
 
 
 def run(cmd: str, timeout: int = 600) -> tuple[int, str, str]:

@@ -15,8 +15,18 @@ export type TireMetaInput = {
   usageType?: string;
   pairDiscountPercent?: number;
   setDiscountPercent?: number;
+  /** When true, product stays visible but cannot be purchased. */
+  salesClosed?: boolean;
   [key: string]: unknown;
 };
+
+export const SALES_CLOSED_MESSAGE = 'فروش بسته است';
+
+export function isProductSalesClosed(product: { tireMeta?: unknown } | null | undefined): boolean {
+  const meta = product?.tireMeta;
+  if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return false;
+  return Boolean((meta as TireMetaInput).salesClosed);
+}
 
 export function formatTireSizeLabel(width: number, aspect: number, rim: number) {
   return `${width}/${aspect}R${rim}`;

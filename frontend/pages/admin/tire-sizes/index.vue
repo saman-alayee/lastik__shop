@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { TireSize } from '~/types';
+import type { Pagination, TireSize } from '~/types';
 import { formatTireSizeLabel } from '~/utils/tire';
 
 definePageMeta({ layout: 'admin', middleware: 'admin' });
@@ -8,7 +8,10 @@ const api = useApi();
 const toast = useToast();
 const { confirm } = useConfirmDialog();
 
+const PAGE_SIZE = 30;
 const sizes = ref<TireSize[]>([]);
+const pagination = ref<Pagination | null>(null);
+const page = ref(1);
 const loading = ref(true);
 const showForm = ref(false);
 const saving = ref(false);
@@ -33,13 +36,36 @@ onMounted(loadData);
 async function loadData() {
   loading.value = true;
   try {
-    const { data } = await api.get<TireSize[]>('/admin/tire-sizes');
-    sizes.value = data ?? [];
+    const params = new URLSearchParams({
+      page: String(page.value),
+      limit: String(PAGE_SIZE),
+    });
+    const { data } = await api.get<{ sizes: TireSize[]; pagination: Pagination }>(
+      `/admin/tire-sizes?${params}`
+    );
+    sizes.value = data?.sizes ?? [];
+    pagination.value = data?.pagination ?? null;
+    if (
+      pagination.value &&
+      pagination.value.totalPages > 0 &&
+      page.value > pagination.value.totalPages
+    ) {
+      page.value = pagination.value.totalPages;
+      await loadData();
+    }
   } catch (e: unknown) {
     toast.error(e instanceof Error ? e.message : 'بارگذاری انجام نشد');
+    sizes.value = [];
+    pagination.value = null;
   } finally {
     loading.value = false;
   }
+}
+
+function goToPage(next: number) {
+  if (next === page.value) return;
+  page.value = next;
+  void loadData();
 }
 
 function openForm(item?: TireSize) {
@@ -168,6 +194,13 @@ useHead({ title: 'سایزهای لاستیک — پنل مدیریت' });
         </tbody>
       </table>
     </div>
+
+    <AppPagination
+      v-if="!loading"
+      :pagination="pagination"
+      compact
+      @update:page="goToPage"
+    />
 
     <div
       v-if="showForm"

@@ -241,7 +241,6 @@ useHead({ title: 'سفارش‌ها - پنل مدیریت' });
                 label: ORDER_STATUS_LABELS[status],
               })),
             ]"
-            size="sm"
           />
         </label>
         <label class="admin-filter-field">
