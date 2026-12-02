@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { Product } from '~/types';
 import { SITE_NAME } from '~/constants/site';
+import { TIPAX_COD_NOTICE } from '~/constants/shipping';
 
 const cartStore = useCartStore();
 const authStore = useAuthStore();
 const api = useApi();
 const { formatPrice, getProductImage, toPersianDigits } = useFormat();
 const { nationwideHint, cartHoldMinutes, loadShippingSettings } = useShippingSettings();
+const shippingHint = computed(() => nationwideHint.value || TIPAX_COD_NOTICE);
 const { applied, discountAmount, payable, refresh } = useCoupon();
 
 const suggestedProducts = ref<Product[]>([]);
@@ -234,7 +236,7 @@ useHead({
           </div>
 
           <p class="cart-summary__label">هزینه ارسال</p>
-          <p class="ui-subtitle">{{ nationwideHint }}</p>
+          <p class="ui-subtitle">{{ shippingHint }}</p>
           <p class="ui-subtitle mt-2">
             سبد خرید {{ toPersianDigits(cartHoldMinutes) }} دقیقه نگه داشته می‌شود.
           </p>

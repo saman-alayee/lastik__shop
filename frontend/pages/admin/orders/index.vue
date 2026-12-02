@@ -25,6 +25,9 @@ const dateTo = ref<string | null>(null);
 const selectedOrder = ref<Order | null>(null);
 const statusNote = ref('');
 const statusError = ref('');
+const tipaxFeeInput = ref<number | null>(null);
+const tipaxFeeSaving = ref(false);
+const tipaxFeeError = ref('');
 
 const statusOptions: OrderStatus[] = ['NEW', 'REVIEWING', 'PREPARING', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 
@@ -54,6 +57,24 @@ const STATUS_ACTION_LABELS: Partial<Record<OrderStatus, string>> = {
 
 function deliveryLabel(order: Order) {
   return shippingLabel(order.paymentDetails?.deliveryMethod);
+}
+
+function isTipaxOrder(order: Order | null | undefined) {
+  if (!order) return false;
+  const method = order.paymentDetails?.deliveryMethod;
+  const carrier = order.paymentDetails?.shippingCarrier;
+  return method === 'NATIONWIDE' || carrier === 'TIPAX' || method === 'FREE' || method === 'JET';
+}
+
+function currentTipaxFee(order: Order | null | undefined) {
+  if (!order) return null;
+  if (typeof order.paymentDetails?.tipaxFee === 'number' && order.paymentDetails.tipaxFee > 0) {
+    return order.paymentDetails.tipaxFee;
+  }
+  if (typeof order.shippingAmount === 'number' && order.shippingAmount > 0) {
+    return order.shippingAmount;
+  }
+  return null;
 }
 
 function paymentMethodLabel(order: Order) {
@@ -137,15 +158,44 @@ function goToPage(next: number) {
 
 async function openOrder(orderId: string) {
   statusError.value = '';
+  tipaxFeeError.value = '';
   const { data } = await api.get<Order>(`/admin/orders/${orderId}`);
   selectedOrder.value = data;
   statusNote.value = '';
+  tipaxFeeInput.value = currentTipaxFee(data);
 }
 
 function closeOrder() {
   selectedOrder.value = null;
   statusNote.value = '';
   statusError.value = '';
+  tipaxFeeError.value = '';
+  tipaxFeeInput.value = null;
+}
+
+async function saveTipaxFee() {
+  if (!selectedOrder.value) return;
+  tipaxFeeError.value = '';
+  const fee = Number(tipaxFeeInput.value);
+  if (!Number.isFinite(fee) || fee < 0) {
+    tipaxFeeError.value = 'مبلغ معتبر وارد کنید';
+    return;
+  }
+  tipaxFeeSaving.value = true;
+  try {
+    const { data } = await api.put<Order>(`/admin/orders/${selectedOrder.value.id}/tipax-fee`, {
+      tipaxFee: Math.round(fee),
+    });
+    selectedOrder.value = data;
+    tipaxFeeInput.value = currentTipaxFee(data);
+    toast.success('هزینه پس‌کرایه تیپاکس برای مشتری ثبت شد');
+    await loadOrders();
+  } catch (e: unknown) {
+    tipaxFeeError.value = e instanceof Error ? e.message : 'ثبت هزینه ارسال ناموفق بود';
+    toast.error(tipaxFeeError.value);
+  } finally {
+    tipaxFeeSaving.value = false;
+  }
 }
 
 function printOrderSlip(orderId: string) {
@@ -424,18 +474,60 @@ useHead({ title: 'سفارش‌ها - پنل مدیریت' });
           <div class="rounded-xl border border-primary-100 bg-primary-50/50 p-3">
             <p class="text-xs text-gray-500 mb-0.5">نوع ارسال</p>
             <p class="font-bold text-primary-800">{{ deliveryLabel(selectedOrder) }}</p>
+            <p v-if="isTipaxOrder(selectedOrder)" class="text-xs text-amber-800 mt-1 leading-5">
+              تیپاکس · پس‌کرایه (هزینه جدا از مبلغ آنلاین؛ بعد از استعلام اعلام می‌شود)
+            </p>
             <p
-              v-if="selectedOrder.paymentDetails?.deliveryFee != null"
+              v-if="currentTipaxFee(selectedOrder) != null"
+              class="text-sm font-bold text-amber-900 mt-2"
+            >
+              هزینه اعلام‌شده به مشتری: {{ formatPrice(currentTipaxFee(selectedOrder)!) }}
+            </p>
+            <p
+              v-else-if="Number(selectedOrder.paymentDetails?.deliveryFee || 0) > 0"
               class="text-xs text-gray-600 mt-1"
             >
-              هزینه ارسال: {{ formatPrice(Number(selectedOrder.paymentDetails.deliveryFee)) }}
+              هزینه ارسال آنلاین: {{ formatPrice(Number(selectedOrder.paymentDetails?.deliveryFee)) }}
             </p>
+          </div>
+
+          <div
+            v-if="isTipaxOrder(selectedOrder)"
+            class="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2"
+          >
+            <p class="text-sm font-semibold text-amber-950">ثبت هزینه پس‌کرایه تیپاکس</p>
+            <p class="text-xs text-amber-800 leading-5">
+              بعد از استعلام از تیپاکس، مبلغ را وارد کنید تا در جزئیات سفارش مشتری نمایش داده شود.
+            </p>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="flex-1 min-w-[10rem]">
+                <span class="block text-xs text-gray-600 mb-1">مبلغ (تومان)</span>
+                <input
+                  v-model.number="tipaxFeeInput"
+                  type="number"
+                  min="0"
+                  step="1000"
+                  class="input-field text-sm"
+                  dir="ltr"
+                  placeholder="مثلاً 185000"
+                />
+              </label>
+              <button
+                type="button"
+                class="btn-primary text-sm shrink-0"
+                :disabled="tipaxFeeSaving"
+                @click="saveTipaxFee"
+              >
+                {{ tipaxFeeSaving ? 'در حال ذخیره…' : 'ثبت برای مشتری' }}
+              </button>
+            </div>
+            <p v-if="tipaxFeeError" class="text-xs text-red-600">{{ tipaxFeeError }}</p>
           </div>
 
           <p v-if="selectedOrder.discountAmount">
             <span class="text-gray-500">تخفیف:</span> {{ formatPrice(selectedOrder.discountAmount) }}
           </p>
-          <p class="font-bold text-base pt-2">{{ formatPrice(selectedOrder.totalPrice) }}</p>
+          <p class="font-bold text-base pt-2">مبلغ آنلاین: {{ formatPrice(selectedOrder.totalPrice) }}</p>
         </div>
 
         <div v-if="selectedOrder.items?.length" class="px-4 pb-4 border-t pt-4">

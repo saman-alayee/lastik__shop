@@ -2,7 +2,7 @@ export const NATIONWIDE_SHIPPING_FEE = 0;
 
 export const SHIPPING_METHODS = {
   PICKUP: { label: 'تحویل حضوری', fee: 0 },
-  NATIONWIDE: { label: 'ارسال به سراسر ایران', fee: NATIONWIDE_SHIPPING_FEE },
+  NATIONWIDE: { label: 'ارسال با تیپاکس', fee: NATIONWIDE_SHIPPING_FEE },
 } as const;
 
 export type ShippingMethod = keyof typeof SHIPPING_METHODS;

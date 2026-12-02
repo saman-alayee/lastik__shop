@@ -442,6 +442,11 @@ export interface Order {
   paymentDetails?: {
     deliveryMethod?: 'PICKUP' | 'NATIONWIDE' | 'FREE' | 'JET' | string;
     deliveryFee?: number | string;
+    shippingCarrier?: 'TIPAX' | string;
+    shippingPayment?: 'COD' | 'COD_AFTER_INQUIRY' | string;
+    shippingCodPending?: boolean;
+    tipaxFee?: number | null;
+    tipaxFeeSetAt?: string;
     nationalId?: string;
     salaryCard?: string;
     taraId?: string;

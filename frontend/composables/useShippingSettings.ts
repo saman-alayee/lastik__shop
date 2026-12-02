@@ -13,7 +13,7 @@ export interface ShippingSettings {
 
 const DEFAULT_HINT =
   SHIPPING_OPTIONS.find((item) => item.value === 'NATIONWIDE')?.hint ||
-  'پرداخت هزینه پست در محل (هنگام تحویل) انجام می‌شود';
+  'ارسال با تیپاکس؛ هزینه بعد از استعلام اعلام می‌شود و به‌صورت پس‌کرایه (پس‌پرداخت) بر عهده مشتری است';
 
 export function useShippingSettings() {
   const api = useApi();

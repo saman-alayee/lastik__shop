@@ -587,7 +587,9 @@ useHead({ title: 'تنظیمات - پنل مدیریت' });
           class="input-field"
           dir="ltr"
         />
-        <p class="mt-1 text-xs text-gray-500">برای پرداخت در محل، این عدد را ۰ بگذارید.</p>
+        <p class="mt-1 text-xs text-gray-500">
+          برای تیپاکس پس‌کرایه این عدد را ۰ بگذارید؛ هزینه واقعی بعد از استعلام روی هر سفارش ثبت می‌شود.
+        </p>
       </div>
       <div>
         <label class="block text-sm font-medium text-gray-700 mb-1.5">متن هزینه ارسال</label>
@@ -596,7 +598,7 @@ useHead({ title: 'تنظیمات - پنل مدیریت' });
           rows="3"
           maxlength="200"
           class="input-field resize-none"
-          placeholder="مثلاً: پرداخت هزینه پست در محل (هنگام تحویل) انجام می‌شود"
+          placeholder="مثلاً: ارسال با تیپاکس؛ هزینه بعد از استعلام و به‌صورت پس‌کرایه بر عهده مشتری است"
         />
       </div>
       <div class="rounded-lg border border-gray-100 bg-gray-50 px-3 py-2 text-sm text-gray-700">

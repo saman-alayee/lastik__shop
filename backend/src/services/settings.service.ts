@@ -13,7 +13,7 @@ export const SHIPPING_SETTINGS_KEY = 'shipping';
 export const THEME_SETTINGS_KEY = 'theme';
 export const DEFAULT_NATIONWIDE_SHIPPING_FEE = 0;
 export const DEFAULT_NATIONWIDE_SHIPPING_HINT =
-  'پرداخت هزینه پست در محل (هنگام تحویل) انجام می‌شود';
+  'ارسال با تیپاکس؛ هزینه بعد از استعلام اعلام می‌شود و به‌صورت پس‌کرایه (پس‌پرداخت) بر عهده مشتری است';
 export const DEFAULT_CART_HOLD_MINUTES = 30;
 /** Days a paid order stays in NEW waiting for customer «درخواست ارسال». */
 export const DEFAULT_SHIP_REQUEST_DEADLINE_DAYS = 14;

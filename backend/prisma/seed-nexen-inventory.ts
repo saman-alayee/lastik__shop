@@ -245,7 +245,7 @@ async function main() {
 
     const data = {
       name,
-      description: `${name} — ساخت ${COUNTRY}، تیوبلس، موجودی انبار حمیداوی. کد کالا ${row.sku}.`,
+      description: `${name} — ساخت ${COUNTRY}، تیوبلس. کد کالا ${row.sku}.`,
       barcode: row.ean || row.sku,
       price,
       discountPrice: null as number | null,

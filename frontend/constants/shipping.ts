@@ -1,5 +1,9 @@
 export const NATIONWIDE_SHIPPING_FEE = 0;
 
+/** Fixed Tipax COD notice shown at checkout / order details. */
+export const TIPAX_COD_NOTICE =
+  'ارسال با تیپاکس انجام می‌شود. هزینه ارسال بعد از استعلام اعلام می‌شود و به‌صورت پس‌کرایه (پس‌پرداخت) بر عهده مشتری است.';
+
 export const SHIPPING_OPTIONS = [
   {
     value: 'PICKUP',
@@ -9,8 +13,8 @@ export const SHIPPING_OPTIONS = [
   },
   {
     value: 'NATIONWIDE',
-    label: 'ارسال به سراسر ایران',
-    hint: 'پرداخت هزینه پست در محل (هنگام تحویل) انجام می‌شود',
+    label: 'ارسال با تیپاکس',
+    hint: TIPAX_COD_NOTICE,
     fee: NATIONWIDE_SHIPPING_FEE,
   },
 ] as const;

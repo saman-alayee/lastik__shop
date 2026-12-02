@@ -3,7 +3,7 @@ import type { Address } from '~/types';
 import { normalizePhoneInput } from '~/utils/normalize';
 import { splitCustomerName, validateCustomerName } from '~/utils/customerName';
 import { SITE_NAME } from '~/constants/site';
-import { type ShippingMethod } from '~/constants/shipping';
+import { TIPAX_COD_NOTICE, type ShippingMethod } from '~/constants/shipping';
 import { useOrdersStore } from '~/stores/orders';
 
 const route = useRoute();
@@ -258,8 +258,14 @@ useHead({
         </div>
         <div class="checkout__summary-row">
           <span>ارسال</span>
-          <strong>{{ formatPrice(deliveryFee) }}</strong>
+          <strong>
+            <template v-if="form.deliveryMethod === 'NATIONWIDE' && !deliveryFee">پس‌کرایه</template>
+            <template v-else>{{ formatPrice(deliveryFee) }}</template>
+          </strong>
         </div>
+        <p v-if="form.deliveryMethod === 'NATIONWIDE'" class="checkout__tipax-note">
+          {{ TIPAX_COD_NOTICE }}
+        </p>
         <CouponCodeField
           class="checkout__coupon"
           variant="ui"
@@ -267,7 +273,7 @@ useHead({
           :phone="form.customerPhone"
         />
         <div class="checkout__summary-row is-total">
-          <span>قابل پرداخت</span>
+          <span>قابل پرداخت (بدون هزینه ارسال)</span>
           <strong>{{ formatPrice(displayTotal) }}</strong>
         </div>
       </div>
@@ -326,8 +332,19 @@ useHead({
               <strong>{{ option.label }}</strong>
               <small>{{ option.hint }}</small>
             </span>
-            <span class="checkout__ship-fee">{{ option.fee ? formatPrice(option.fee) : 'رایگان' }}</span>
+            <span class="checkout__ship-fee">
+              <template v-if="option.value === 'NATIONWIDE' && !option.fee">پس‌کرایه</template>
+              <template v-else-if="option.fee">{{ formatPrice(option.fee) }}</template>
+              <template v-else>رایگان</template>
+            </span>
           </label>
+          <div v-if="form.deliveryMethod === 'NATIONWIDE'" class="checkout__tipax-box">
+            <AppIcon name="lucide:truck" size="sm" class="checkout__tipax-box-icon" />
+            <div>
+              <strong>تیپاکس · پس‌پرداخت</strong>
+              <p>{{ TIPAX_COD_NOTICE }}</p>
+            </div>
+          </div>
         </div>
 
         <div class="checkout__block">
@@ -547,6 +564,49 @@ useHead({
 .checkout__summary-row.is-discount,
 .checkout__summary-row.is-discount strong {
   color: rgb(var(--color-success));
+}
+
+.checkout__tipax-note {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.checkout__tipax-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  color: #78350f;
+}
+
+.checkout__tipax-box-icon {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: #d97706;
+}
+
+.checkout__tipax-box strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.checkout__tipax-box p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: #92400e;
 }
 
 .checkout__summary-row.is-total {

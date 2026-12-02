@@ -35,36 +35,31 @@ const socialIcons = [
   {
     href: SOCIAL_LINKS.whatsapp,
     label: 'واتساپ',
-    icon: 'shop:whatsapp' as string | null,
-    image: null as string | null,
+    image: '/images/social/whatsapp.svg?v=official',
     className: 'footer-social__btn--whatsapp',
   },
   {
     href: SOCIAL_LINKS.telegram,
     label: 'تلگرام',
-    icon: 'shop:telegram',
-    image: null,
+    image: '/images/social/telegram.svg?v=official',
     className: 'footer-social__btn--telegram',
   },
   {
     href: SOCIAL_LINKS.bale,
     label: 'بله',
-    icon: null,
-    image: '/images/social/bale.png',
+    image: '/images/social/bale.png?v=official',
     className: 'footer-social__btn--bale',
   },
   {
     href: SOCIAL_LINKS.rubika,
     label: 'روبیکا',
-    icon: null,
-    image: '/images/social/rubika.svg',
+    image: '/images/social/rubika.png?v=official',
     className: 'footer-social__btn--rubika',
   },
   {
     href: SOCIAL_LINKS.soroush,
     label: 'سروش',
-    icon: null,
-    image: '/images/social/soroush.svg',
+    image: '/images/social/soroush.png?v=official',
     className: 'footer-social__btn--soroush',
   },
 ].filter((c) => c.href);
@@ -99,7 +94,6 @@ const channels: { href: string; label: string }[] = [];
               >
                 <span class="footer-social__icon" aria-hidden="true">
                   <img
-                    v-if="item.image"
                     :src="item.image"
                     alt=""
                     width="22"
@@ -107,7 +101,6 @@ const channels: { href: string; label: string }[] = [];
                     class="footer-social__img"
                     decoding="async"
                   />
-                  <AppIcon v-else-if="item.icon" :name="item.icon" size="md" />
                 </span>
                 <span class="footer-social__name">{{ item.label }}</span>
               </a>
@@ -222,36 +215,20 @@ const channels: { href: string; label: string }[] = [];
   padding-inline-end: 0.2rem;
 }
 
-.footer-social__btn--whatsapp .footer-social__icon {
-  background: linear-gradient(145deg, #34d399, #16a34a);
-}
-
-.footer-social__btn--telegram .footer-social__icon {
-  background: linear-gradient(145deg, #38bdf8, #0284c7);
-}
-
-.footer-social__btn--bale .footer-social__icon {
-  background: #00b894;
-  padding: 0;
-  overflow: hidden;
-}
-
-.footer-social__btn--rubika .footer-social__icon {
-  background: #7c3aed;
-  padding: 0;
-  overflow: hidden;
-}
-
+.footer-social__btn--whatsapp .footer-social__icon,
+.footer-social__btn--telegram .footer-social__icon,
+.footer-social__btn--bale .footer-social__icon,
+.footer-social__btn--rubika .footer-social__icon,
 .footer-social__btn--soroush .footer-social__icon {
-  background: #0ea5e9;
-  padding: 0;
+  background: #fff;
+  padding: 0.18rem;
   overflow: hidden;
 }
 
 .footer-social__img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   display: block;
 }
 </style>

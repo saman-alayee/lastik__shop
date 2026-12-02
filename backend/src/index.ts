@@ -25,6 +25,8 @@ import tagRoutes from './routes/tag.routes';
 import favoriteRoutes from './routes/favorite.routes';
 import paymentRoutes from './routes/payment.routes';
 import vehicleRoutes from './routes/vehicle.routes';
+import torobRoutes from './routes/torob.routes';
+import torobFeedRoutes from './routes/torob-feed.routes';
 
 const app = express();
 
@@ -71,11 +73,22 @@ app.use((req, res, next) => {
 });
 app.use(generalLimiter);
 
+// Torob endpoints must stay at site-root paths (not under /api).
+app.use('/torob_api', torobRoutes);
+app.use('/torob', torobFeedRoutes);
+
 // Passenger strips /api prefix — normalize back for route handlers.
 app.use((req, _res, next) => {
-  if (!req.url.startsWith('/api')) {
-    req.url = `/api${req.url.startsWith('/') ? '' : '/'}${req.url}`;
+  const url = req.url || '';
+  if (
+    url.startsWith('/api') ||
+    url.startsWith('/torob_api') ||
+    url.startsWith('/torob') ||
+    url.startsWith('/uploads')
+  ) {
+    return next();
   }
+  req.url = `/api${url.startsWith('/') ? '' : '/'}${url}`;
   next();
 });
 

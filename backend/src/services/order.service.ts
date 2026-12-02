@@ -120,9 +120,11 @@ export class OrderService {
     }
     const deliveryMethod = input.deliveryMethod;
     const shippingSettings = await settingsService.getShipping();
+    /** Online checkout shipping fee (usually 0). Tipax COD is set later by admin after inquiry. */
     const deliveryFee =
       deliveryMethod === 'NATIONWIDE' ? shippingSettings.nationwideFee : SHIPPING_METHODS.PICKUP.fee;
     totalPrice += deliveryFee;
+    const tipaxCod = deliveryMethod === 'NATIONWIDE';
 
     const paymentMethod: PaymentMethod = input.paymentMethod === 'ZIBAL' || !input.paymentMethod ? 'ZIBAL' : input.paymentMethod;
     const payWithZibal = paymentMethod === 'ZIBAL';
@@ -131,6 +133,14 @@ export class OrderService {
     const paymentDetailsToStore = {
       deliveryMethod,
       deliveryFee,
+      ...(tipaxCod
+        ? {
+            shippingCarrier: 'TIPAX' as const,
+            shippingPayment: 'COD_AFTER_INQUIRY' as const,
+            shippingCodPending: true,
+            tipaxFee: null as number | null,
+          }
+        : {}),
       ...(payWithZibal
         ? { provider: 'zibal', paymentStatus: 'pending' as const, sessionId: sessionId || undefined }
         : {}),
@@ -227,6 +237,7 @@ export class OrderService {
           userId,
           subtotal,
           discountAmount,
+          shippingAmount: 0,
           totalPrice,
           couponCode: couponCode ?? null,
           couponId: couponId ?? null,
@@ -704,6 +715,61 @@ export class OrderService {
     };
   }
 
+  /**
+   * Admin sets Tipax COD (پس‌کرایه) fee after carrier inquiry.
+   * This amount is NOT added to online totalPrice — customer pays it on delivery.
+   */
+  async updateTipaxShippingFee(orderId: string, tipaxFee: number) {
+    const order = await prisma.order.findUnique({ where: { id: orderId } });
+    if (!order) throw new AppError(404, 'سفارش یافت نشد');
+
+    const details =
+      order.paymentDetails && typeof order.paymentDetails === 'object' && !Array.isArray(order.paymentDetails)
+        ? ({ ...(order.paymentDetails as Record<string, unknown>) } as Record<string, unknown>)
+        : {};
+
+    const method = details.deliveryMethod;
+    if (method === 'PICKUP') {
+      throw new AppError(400, 'برای تحویل حضوری هزینه تیپاکس ثبت نمی‌شود');
+    }
+
+    const feeRaw = Number(tipaxFee);
+    if (!Number.isFinite(feeRaw) || feeRaw < 0) {
+      throw new AppError(400, 'مبلغ هزینه ارسال نامعتبر است');
+    }
+    const fee = Math.max(0, Math.min(50_000_000, Math.round(feeRaw)));
+    const feeLabel = fee.toLocaleString('fa-IR');
+
+    const updated = await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        shippingAmount: fee,
+        paymentDetails: {
+          ...details,
+          deliveryMethod: method || 'NATIONWIDE',
+          shippingCarrier: 'TIPAX',
+          shippingPayment: 'COD',
+          shippingCodPending: false,
+          tipaxFee: fee,
+          tipaxFeeSetAt: new Date().toISOString(),
+        } as Prisma.InputJsonValue,
+        statusLogs: {
+          create: {
+            status: order.status,
+            note: `هزینه پس‌کرایه تیپاکس اعلام شد: ${feeLabel} تومان (بر عهده مشتری، پرداخت هنگام تحویل)`,
+          },
+        },
+      },
+      include: {
+        items: { include: { product: { select: { image: true, slug: true, barcode: true } } } },
+        statusLogs: { orderBy: { createdAt: 'desc' } },
+        user: { select: { id: true, phone: true, firstName: true, lastName: true } },
+      },
+    });
+
+    return this.formatOrder(updated);
+  }
+
   async updateStatus(orderId: string, status: OrderStatus, note?: string) {
     const current = await prisma.order.findUnique({
       where: { id: orderId },
@@ -863,6 +929,7 @@ export class OrderService {
     userId: string | null;
     subtotal?: number | null;
     discountAmount?: number | null;
+    shippingAmount?: number | null;
     couponCode?: string | null;
     totalPrice: { toNumber?: () => number } | number | bigint;
     status: OrderStatus;
@@ -893,6 +960,7 @@ export class OrderService {
       ...order,
       subtotal: order.subtotal != null ? Number(order.subtotal) : Number(order.totalPrice),
       discountAmount: Number(order.discountAmount ?? 0),
+      shippingAmount: Number(order.shippingAmount ?? 0),
       totalPrice: Number(order.totalPrice),
       items: order.items?.map((item) => ({
         ...item,

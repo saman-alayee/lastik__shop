@@ -367,6 +367,22 @@ router.put(
   })
 );
 
+const tipaxFeeSchema = z.object({
+  tipaxFee: z.coerce.number().min(0).max(50_000_000),
+});
+
+router.put(
+  '/orders/:id/tipax-fee',
+  validate(tipaxFeeSchema),
+  asyncHandler(async (req, res) => {
+    const order = await orderService.updateTipaxShippingFee(
+      paramId(req.params.id),
+      Number(req.body.tipaxFee)
+    );
+    successResponse(res, order, 'هزینه پس‌کرایه تیپاکس ثبت شد');
+  })
+);
+
 router.post(
   '/orders/:id/send-sms',
   asyncHandler(async (req, res) => {
