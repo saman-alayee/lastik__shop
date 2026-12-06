@@ -8,7 +8,8 @@ import { normalizePhone } from '../utils/normalize';
 export const NEW_ORDER_SMS_KEY = 'new_order_sms';
 export const MAINTENANCE_KEY = 'maintenance';
 export const ANNOUNCEMENT_KEY = 'announcement';
-export const DEFAULT_ANNOUNCEMENT_TEXT = 'زمان ارسال یک هفته کاری';
+export const DEFAULT_ANNOUNCEMENT_TEXT =
+  'ارسال سریع به سراسر کشور | گارانتی ۵ ساله زینو تجارت از تاریخ تولید';
 export const SHIPPING_SETTINGS_KEY = 'shipping';
 export const THEME_SETTINGS_KEY = 'theme';
 export const DEFAULT_NATIONWIDE_SHIPPING_FEE = 0;

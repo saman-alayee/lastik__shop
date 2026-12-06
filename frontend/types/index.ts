@@ -295,6 +295,12 @@ export interface Product {
   discountPercent: number;
   pairPrice?: number;
   setPrice?: number;
+  warranty?: {
+    provider: string;
+    duration: string;
+    label: string;
+    text: string;
+  };
   stock: number;
   image: string | null;
   images: string[];

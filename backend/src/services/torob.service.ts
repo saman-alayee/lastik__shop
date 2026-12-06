@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client';
 import prisma from '../config/database';
 import { config } from '../config';
 import { AppError } from '../utils/errors';
-import { isProductSalesClosed } from '../utils/tire';
+import { isProductSalesClosed, PRODUCT_WARRANTY_TEXT } from '../utils/tire';
 
 const PAGE_SIZE = 100;
 const API_VERSION = 'torob_api_v3';
@@ -111,6 +111,7 @@ function buildSpec(product: ProductRow): Record<string, string | number> {
   if (product.tireAspect) spec.aspect = product.tireAspect;
   if (product.tireRim) spec.rim = product.tireRim;
   if (product.barcode) spec['کد کالا'] = product.barcode;
+  spec['گارانتی'] = PRODUCT_WARRANTY_TEXT;
   return spec;
 }
 
@@ -153,7 +154,12 @@ function mapProduct(product: ProductRow) {
     availability: available,
     category_name: clip(product.category?.name || 'لاستیک', 200),
     image_links: imageLinks.map((url) => clip(url, 1000)),
-    short_desc: product.description ? clip(product.description.replace(/<[^>]+>/g, ' '), 500) : undefined,
+    short_desc: clip(
+      [product.description ? product.description.replace(/<[^>]+>/g, ' ').trim() : '', PRODUCT_WARRANTY_TEXT]
+        .filter(Boolean)
+        .join(' — '),
+      500
+    ),
     spec: buildSpec(product),
     date_added: toTehranIso(product.createdAt),
     date_updated: toTehranIso(product.updatedAt),

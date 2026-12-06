@@ -2,7 +2,14 @@ import prisma from '../config/database';
 import { AppError } from '../utils/errors';
 import { v4 as uuidv4 } from 'uuid';
 import { settingsService } from './settings.service';
-import { isProductSalesClosed, SALES_CLOSED_MESSAGE } from '../utils/tire';
+import {
+  isProductSalesClosed,
+  isTireSellableProduct,
+  isValidTirePackQuantity,
+  normalizeTirePackQuantity,
+  SALES_CLOSED_MESSAGE,
+  TIRE_QTY_ERROR,
+} from '../utils/tire';
 
 export class CartService {
   private lastExpireAt = 0;
@@ -118,6 +125,22 @@ export class CartService {
       await prisma.cartItem.deleteMany({ where: { id: { in: closedItemIds } } });
       this.invalidateHoldCache();
     }
+
+    // Normalize legacy single-tire lines to valid packs (2/4/…).
+    for (const item of cart.items) {
+      if (closedItemIds.includes(item.id)) continue;
+      if (!isTireSellableProduct(item.product)) continue;
+      if (isValidTirePackQuantity(item.quantity)) continue;
+      const nextQty = normalizeTirePackQuantity(item.quantity);
+      const maxQty = Math.max(0, item.product.stock);
+      const capped = Math.min(nextQty, maxQty - (maxQty % 2));
+      if (capped < 2) {
+        await prisma.cartItem.delete({ where: { id: item.id } });
+      } else {
+        await prisma.cartItem.update({ where: { id: item.id }, data: { quantity: capped } });
+      }
+      this.invalidateHoldCache();
+    }
     // Viewing the cart counts as activity — renew hold so refresh/open doesn't wipe lines.
     if (cart.items.length > closedItemIds.length) {
       await prisma.cartItem.updateMany({
@@ -139,6 +162,16 @@ export class CartService {
     if (isProductSalesClosed(product)) throw new AppError(400, SALES_CLOSED_MESSAGE);
     if (product.stock < 1) throw new AppError(400, 'موجودی کافی نیست');
 
+    const qty = Math.floor(Number(quantity) || 0);
+    if (isTireSellableProduct(product)) {
+      // First add must itself be a valid pack; then total must stay even.
+      if (!isValidTirePackQuantity(qty)) {
+        throw new AppError(400, TIRE_QTY_ERROR);
+      }
+    } else if (qty < 1) {
+      throw new AppError(400, 'تعداد نامعتبر است');
+    }
+
     await this.mergeGuestCartIfNeeded(userId, sessionId);
     const cart = await this.getOrCreateCart(userId, sessionId);
     const cartId = cart.id;
@@ -151,7 +184,10 @@ export class CartService {
     });
 
     if (existingItem) {
-      const newQty = existingItem.quantity + quantity;
+      const newQty = existingItem.quantity + qty;
+      if (isTireSellableProduct(product) && !isValidTirePackQuantity(newQty)) {
+        throw new AppError(400, TIRE_QTY_ERROR);
+      }
       if (newQty > available) {
         throw new AppError(
           400,
@@ -165,7 +201,7 @@ export class CartService {
         data: { quantity: newQty },
       });
     } else {
-      if (quantity > available) {
+      if (qty > available) {
         throw new AppError(
           400,
           heldOthers > 0
@@ -174,7 +210,7 @@ export class CartService {
         );
       }
       await prisma.cartItem.create({
-        data: { cartId, productId, quantity },
+        data: { cartId, productId, quantity: qty },
       });
     }
 
@@ -198,9 +234,13 @@ export class CartService {
       const product = await prisma.product.findUnique({ where: { id: productId } });
       if (!product) throw new AppError(404, 'محصول یافت نشد');
       if (isProductSalesClosed(product)) throw new AppError(400, SALES_CLOSED_MESSAGE);
+      const qty = Math.floor(Number(quantity) || 0);
+      if (isTireSellableProduct(product) && !isValidTirePackQuantity(qty)) {
+        throw new AppError(400, TIRE_QTY_ERROR);
+      }
       const heldOthers = (await this.getActiveHoldQuantities(cart.id)).get(productId) ?? 0;
       const available = Math.max(0, product.stock - heldOthers);
-      if (quantity > available) {
+      if (qty > available) {
         throw new AppError(
           400,
           heldOthers > 0
@@ -211,7 +251,7 @@ export class CartService {
 
       await prisma.cartItem.updateMany({
         where: { cartId: cart.id, productId },
-        data: { quantity },
+        data: { quantity: qty },
       });
     }
 

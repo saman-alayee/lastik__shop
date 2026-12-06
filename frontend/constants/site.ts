@@ -15,7 +15,14 @@ export const SITE_LOGO_OG = `/logo.png?v=${LOGO_VER}`;
 
 export const STORE_MODE = 'tire' as const;
 
-export const ANNOUNCEMENT_TEXT = 'ارسال سریع به سراسر کشور | گارانتی اصالت کالا';
+export const ANNOUNCEMENT_TEXT =
+  'ارسال سریع به سراسر کشور | گارانتی ۵ ساله زینو تجارت از تاریخ تولید';
+
+/** Store-wide product warranty (applies to every tire). */
+export const PRODUCT_WARRANTY_PROVIDER = 'زینو تجارت';
+export const PRODUCT_WARRANTY_DURATION = 'از تاریخ تولید';
+export const PRODUCT_WARRANTY_LABEL = 'گارانتی ۵ ساله زینو تجارت';
+export const PRODUCT_WARRANTY_TEXT = 'گارانتی ۵ ساله زینو تجارت از تاریخ تولید';
 
 /** Support / sales phone (shown site-wide). */
 export const CONTACT_PHONE = '09382666700';

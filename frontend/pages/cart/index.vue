@@ -19,11 +19,17 @@ const actionError = ref('');
 
 const pieceLabel = computed(() => {
   const count = cartStore.totalItems;
+  if (count === 2) return '۱ جفت';
+  if (count > 0 && count % 2 === 0) return `${toPersianDigits(count / 2)} جفت · ${toPersianDigits(count)} حلقه`;
   return count === 1 ? '۱ حلقه' : `${toPersianDigits(count)} حلقه`;
 });
 
-function hasDiscount(price: number, effectivePrice: number) {
-  return price > effectivePrice;
+function pieceLabelForItem(count: number) {
+  if (count === 2) return '۱ جفت';
+  if (count === 4) return 'ست ۴ حلقه';
+  if (count > 0 && count % 4 === 0) return `${toPersianDigits(count / 4)}× ست ۴ حلقه`;
+  if (count > 0 && count % 2 === 0) return `${toPersianDigits(count / 2)} جفت`;
+  return `${toPersianDigits(count)} حلقه`;
 }
 
 async function loadSuggestions() {
@@ -49,7 +55,14 @@ async function changeQuantity(productId: string, quantity: number) {
   busyId.value = productId;
   actionError.value = '';
   try {
-    await cartStore.updateQuantity(productId, quantity);
+    // Tire packs only: never leave an odd/single quantity in the cart.
+    if (quantity > 0 && quantity < 2) {
+      await cartStore.removeItem(productId);
+    } else if (quantity > 0 && quantity % 2 !== 0) {
+      await cartStore.updateQuantity(productId, quantity + 1);
+    } else {
+      await cartStore.updateQuantity(productId, quantity);
+    }
   } catch (e: unknown) {
     actionError.value = e instanceof Error ? e.message : 'تغییر تعداد انجام نشد';
   } finally {
@@ -177,13 +190,7 @@ useHead({
               </div>
 
               <div class="cart-item__price-row">
-                <span class="cart-item__price">{{ formatPrice(item.effectivePrice) }}</span>
-                <span
-                  v-if="hasDiscount(item.price, item.effectivePrice)"
-                  class="cart-item__old"
-                >
-                  {{ formatPrice(item.price) }}
-                </span>
+                <span class="cart-item__price">{{ pieceLabelForItem(item.quantity) }}</span>
               </div>
 
               <div class="cart-item__actions">
@@ -191,9 +198,13 @@ useHead({
                   <button
                     type="button"
                     class="cart-qty__btn"
-                    :disabled="busyId === item.productId || item.quantity <= 1"
-                    aria-label="کم کردن تعداد"
-                    @click="changeQuantity(item.productId, item.quantity - 1)"
+                    :disabled="busyId === item.productId"
+                    aria-label="کم کردن تعداد (جفت)"
+                    @click="
+                      item.quantity <= 2
+                        ? removeItem(item.productId)
+                        : changeQuantity(item.productId, item.quantity - 2)
+                    "
                   >
                     <AppIcon name="lucide:minus" size="sm" />
                   </button>
@@ -201,9 +212,9 @@ useHead({
                   <button
                     type="button"
                     class="cart-qty__btn"
-                    :disabled="busyId === item.productId || item.quantity >= item.stock"
-                    aria-label="زیاد کردن تعداد"
-                    @click="changeQuantity(item.productId, item.quantity + 1)"
+                    :disabled="busyId === item.productId || item.quantity + 2 > item.stock"
+                    aria-label="زیاد کردن تعداد (جفت)"
+                    @click="changeQuantity(item.productId, item.quantity + 2)"
                   >
                     <AppIcon name="lucide:plus" size="sm" />
                   </button>

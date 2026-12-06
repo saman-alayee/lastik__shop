@@ -167,12 +167,13 @@ const addingToCart = ref(false);
 const justAdded = ref(false);
 let addedTimer: ReturnType<typeof setTimeout> | null = null;
 
-async function addToCart(qty = 1) {
+async function addToCart(qty = isTireStore ? 2 : 1) {
   if (!product.value || !canPurchase.value || addingToCart.value) return;
+  const packQty = isTireStore ? Math.max(2, Math.floor(qty / 2) * 2) : qty;
   addingToCart.value = true;
   justAdded.value = false;
   try {
-    await cartStore.addItem(product.value.id, qty);
+    await cartStore.addItem(product.value.id, packQty);
     justAdded.value = true;
     toast.success('به سبد خرید اضافه شد');
     if (addedTimer) clearTimeout(addedTimer);
@@ -243,7 +244,9 @@ usePageSeo(() => ({
         image: galleryImages.value.map((img) => getProductImage(img)),
         offers: {
           '@type': 'Offer',
-          price: product.value.effectivePrice,
+          price:
+            product.value.pairPrice ??
+            Math.round(Number(product.value.effectivePrice || 0) * 2),
           priceCurrency: 'IRR',
           availability: canPurchase.value
             ? 'https://schema.org/InStock'
@@ -327,8 +330,8 @@ usePageSeo(() => ({
           :just-added="justAdded"
           @add-to-cart="addToCart()"
           @add-to-cart-qty="addToCart"
-          @decrease-qty="cartStore.updateQuantity(product.id, quantity - 1)"
-          @increase-qty="cartStore.updateQuantity(product.id, quantity + 1)"
+          @decrease-qty="cartStore.updateQuantity(product.id, quantity - (isTireStore ? 2 : 1))"
+          @increase-qty="cartStore.updateQuantity(product.id, quantity + (isTireStore ? 2 : 1))"
           @remove-from-cart="cartStore.removeItem(product.id)"
         />
       </div>
@@ -355,7 +358,7 @@ usePageSeo(() => ({
       <div class="mx-auto flex max-w-lg items-center gap-3 px-4 py-3">
         <div class="min-w-0 flex-1">
           <p class="truncate text-[11px] font-semibold text-slate-500">
-            {{ isTireStore ? 'قیمت هر حلقه' : 'قیمت' }}
+            {{ isTireStore ? 'قیمت جفت' : 'قیمت' }}
           </p>
           <p
             v-if="!canPurchase && quantity === 0"
@@ -364,7 +367,13 @@ usePageSeo(() => ({
             {{ unavailableLabel }}
           </p>
           <p v-else class="text-base font-extrabold tabular-nums text-slate-900">
-            {{ formatPrice(product.effectivePrice) }}
+            {{
+              formatPrice(
+                isTireStore
+                  ? product.pairPrice ?? Math.round(Number(product.effectivePrice || 0) * 2)
+                  : product.effectivePrice
+              )
+            }}
           </p>
         </div>
 
@@ -374,7 +383,7 @@ usePageSeo(() => ({
           class="pd-mobile-bar__cta"
           :class="{ 'is-success': justAdded }"
           :disabled="!canPurchase || addingToCart"
-          @click="addToCart()"
+          @click="addToCart(isTireStore ? 2 : 1)"
         >
           <AppIcon v-if="justAdded" name="lucide:check" size="sm" />
           {{
@@ -384,7 +393,9 @@ usePageSeo(() => ({
                 ? '…'
                 : justAdded
                   ? 'اضافه شد'
-                  : 'افزودن'
+                  : isTireStore
+                    ? 'افزودن جفت'
+                    : 'افزودن'
           }}
         </button>
 
@@ -393,7 +404,11 @@ usePageSeo(() => ({
             type="button"
             class="pd-mobile-bar__qty-btn"
             aria-label="کم کردن"
-            @click="quantity <= 1 ? cartStore.removeItem(product.id) : cartStore.updateQuantity(product.id, quantity - 1)"
+            @click="
+              quantity <= (isTireStore ? 2 : 1)
+                ? cartStore.removeItem(product.id)
+                : cartStore.updateQuantity(product.id, quantity - (isTireStore ? 2 : 1))
+            "
           >
             <AppIcon name="lucide:minus" size="sm" />
           </button>
@@ -402,7 +417,7 @@ usePageSeo(() => ({
             type="button"
             class="pd-mobile-bar__qty-btn"
             aria-label="زیاد کردن"
-            @click="cartStore.updateQuantity(product.id, quantity + 1)"
+            @click="cartStore.updateQuantity(product.id, quantity + (isTireStore ? 2 : 1))"
           >
             <AppIcon name="lucide:plus" size="sm" />
           </button>

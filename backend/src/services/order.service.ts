@@ -13,6 +13,7 @@ import { isShippingMethod, SHIPPING_METHODS, type ShippingMethod } from '../conf
 import { settingsService } from './settings.service';
 import { splitCustomerName, validateCustomerName } from '../utils/customerName';
 import { normalizeDigits, searchTermVariants } from '../utils/normalize';
+import { isValidTirePackQuantity, TIRE_QTY_ERROR } from '../utils/tire';
 
 const isHoldOrderFlow = () => config.orderFlow === 'hold';
 
@@ -95,6 +96,9 @@ export class OrderService {
     for (const item of cart.items) {
       if (item.quantity > item.stock) {
         throw new AppError(400, `موجودی ${item.name} کافی نیست`);
+      }
+      if ((item.unit === 'حلقه' || /لاستیک/.test(item.name)) && !isValidTirePackQuantity(item.quantity)) {
+        throw new AppError(400, TIRE_QTY_ERROR);
       }
     }
 

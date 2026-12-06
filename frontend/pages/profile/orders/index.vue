@@ -124,7 +124,7 @@ useHead({ title: `سفارش‌های من - ${SITE_NAME}` });
   <div class="orders-page pb-8">
     <ProfilePageHeader
       title="سفارش‌های من"
-      :subtitle="isTireStore ? 'تکی، جفت و دو جفت — پیگیری خریدها' : 'تاریخچه و پیگیری سفارشات'"
+      :subtitle="isTireStore ? 'جفت و ست ۴ حلقه — پیگیری خریدها' : 'تاریخچه و پیگیری سفارشات'"
       back-to="/profile"
     />
 

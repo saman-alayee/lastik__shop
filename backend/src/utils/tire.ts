@@ -21,11 +21,43 @@ export type TireMetaInput = {
 };
 
 export const SALES_CLOSED_MESSAGE = 'فروش بسته است';
+/** Store-wide warranty for every tire product. */
+export const PRODUCT_WARRANTY_PROVIDER = 'زینو تجارت';
+export const PRODUCT_WARRANTY_DURATION = 'از تاریخ تولید';
+export const PRODUCT_WARRANTY_LABEL = 'گارانتی ۵ ساله زینو تجارت';
+export const PRODUCT_WARRANTY_TEXT = 'گارانتی ۵ ساله زینو تجارت از تاریخ تولید';
+/** Tire shop sells only even packs: pair (2) or set of 4 (and multiples of 2). */
+export const TIRE_PACK_STEP = 2;
+export const TIRE_PACK_MIN = 2;
+export const TIRE_QTY_ERROR = 'فروش لاستیک فقط به‌صورت جفت (۲ حلقه) یا ست ۴ حلقه است؛ فروش تکی نداریم';
 
 export function isProductSalesClosed(product: { tireMeta?: unknown } | null | undefined): boolean {
   const meta = product?.tireMeta;
   if (!meta || typeof meta !== 'object' || Array.isArray(meta)) return false;
   return Boolean((meta as TireMetaInput).salesClosed);
+}
+
+export function isTireSellableProduct(product: {
+  tireSizeLabel?: string | null;
+  tireBrand?: string | null;
+  unit?: string | null;
+} | null | undefined): boolean {
+  if (!product) return false;
+  return Boolean(product.tireSizeLabel || product.tireBrand || product.unit === 'حلقه');
+}
+
+export function isValidTirePackQuantity(quantity: number): boolean {
+  const qty = Math.floor(Number(quantity));
+  return Number.isFinite(qty) && qty >= TIRE_PACK_MIN && qty % TIRE_PACK_STEP === 0;
+}
+
+/** Round odd leftovers up to next valid pack (e.g. 1→2, 3→4). */
+export function normalizeTirePackQuantity(quantity: number): number {
+  let qty = Math.floor(Number(quantity) || 0);
+  if (qty <= 0) return 0;
+  if (qty % TIRE_PACK_STEP !== 0) qty += 1;
+  if (qty < TIRE_PACK_MIN) qty = TIRE_PACK_MIN;
+  return qty;
 }
 
 export function formatTireSizeLabel(width: number, aspect: number, rim: number) {

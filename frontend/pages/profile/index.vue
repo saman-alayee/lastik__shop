@@ -73,7 +73,7 @@ async function addFavoriteToCart(product: Product) {
   if (addingId.value) return;
   addingId.value = product.id;
   try {
-    await cartStore.addItem(product.id, 1);
+    await cartStore.addItem(product.id, 2);
     toast.success('به سبد خرید اضافه شد');
   } catch (e: unknown) {
     toast.error(e instanceof Error ? e.message : 'افزودن به سبد انجام نشد');
@@ -149,7 +149,14 @@ useHead({ title: `حساب کاربری - ${SITE_NAME}` });
             تنها {{ toPersianDigits(product.stock || 0) }} عدد در انبار باقی مانده
           </p>
           <p class="pdash-fav__price">
-            <strong>{{ formatPrice(product.effectivePrice) }}</strong>
+            <strong>
+              {{
+                formatPrice(
+                  product.pairPrice ?? Math.round(Number(product.effectivePrice || 0) * 2)
+                )
+              }}
+            </strong>
+            <span class="text-xs font-bold text-slate-500"> · جفت</span>
           </p>
           <button
             type="button"

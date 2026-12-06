@@ -240,8 +240,17 @@ useHead({
                 {{ item.name }}
               </NuxtLink>
               <div class="checkout__item-meta">
-                <span class="checkout__item-qty">تعداد: {{ toPersianDigits(item.quantity) }}</span>
-                <span class="checkout__item-price">{{ formatPrice(item.effectivePrice) }}</span>
+                <span class="checkout__item-qty">
+                  {{
+                    item.quantity === 2
+                      ? '۱ جفت'
+                      : item.quantity === 4
+                        ? 'ست ۴ حلقه'
+                        : item.quantity % 2 === 0
+                          ? `${toPersianDigits(item.quantity / 2)} جفت`
+                          : `${toPersianDigits(item.quantity)} حلقه`
+                  }}
+                </span>
               </div>
               <p class="checkout__item-subtotal">{{ formatPrice(item.subtotal) }}</p>
             </div>

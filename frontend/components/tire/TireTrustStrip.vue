@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { PRODUCT_WARRANTY_DURATION, PRODUCT_WARRANTY_LABEL } from '~/constants/site';
+
 const items = [
   { icon: 'lucide:truck', title: 'ارسال سریع', desc: 'به سراسر کشور' },
-  { icon: 'lucide:shield-check', title: 'ضمانت اصالت', desc: 'کالای اصل' },
+  { icon: 'lucide:shield-check', title: PRODUCT_WARRANTY_LABEL, desc: PRODUCT_WARRANTY_DURATION },
   { icon: 'lucide:badge-percent', title: 'بهترین قیمت', desc: 'جفت و چهارحلقه' },
   { icon: 'lucide:headphones', title: 'پشتیبانی', desc: 'مشاوره تخصصی' },
 ];

@@ -8,6 +8,10 @@ import { cartService } from './cart.service';
 import {
   computeBundlePrices,
   isProductSalesClosed,
+  PRODUCT_WARRANTY_DURATION,
+  PRODUCT_WARRANTY_LABEL,
+  PRODUCT_WARRANTY_PROVIDER,
+  PRODUCT_WARRANTY_TEXT,
   resolveTireFields,
   SALES_CLOSED_MESSAGE,
   type TireMetaInput,
@@ -1263,6 +1267,12 @@ export class ProductService {
       discountPercent,
       pairPrice: bundles.pairPrice,
       setPrice: bundles.setPrice,
+      warranty: {
+        provider: PRODUCT_WARRANTY_PROVIDER,
+        duration: PRODUCT_WARRANTY_DURATION,
+        label: PRODUCT_WARRANTY_LABEL,
+        text: PRODUCT_WARRANTY_TEXT,
+      },
       // Storefront sees remaining sellable qty after active cart holds.
       stock: holds ? availableStock : product.stock,
       warehouseStock: product.stock,

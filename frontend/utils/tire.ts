@@ -31,6 +31,10 @@ export function formatTireSizeLabel(width?: number | null, aspect?: number | nul
   return `${width}/${aspect}R${rim}`;
 }
 
+/** Tire shop sells only even packs: pair (2) / set of 4 (multiples of 2). */
+export const TIRE_PACK_STEP = 2;
+export const TIRE_PACK_MIN = 2;
+
 export function pairPrice(unit: number, meta?: TireMeta | null) {
   const discount = Number(meta?.pairDiscountPercent ?? 0);
   return Math.round(unit * 2 * (1 - Math.min(Math.max(discount, 0), 50) / 100));
@@ -41,14 +45,19 @@ export function setPrice(unit: number, meta?: TireMeta | null) {
   return Math.round(unit * 4 * (1 - Math.min(Math.max(discount, 0), 50) / 100));
 }
 
-/** Pack label for tire quantity: تکی / جفت / دو جفت / … */
+export function isValidTirePackQuantity(quantity: number): boolean {
+  const qty = Math.floor(Number(quantity));
+  return Number.isFinite(qty) && qty >= TIRE_PACK_MIN && qty % TIRE_PACK_STEP === 0;
+}
+
+/** Pack label for tire quantity: جفت / ست ۴ حلقه / … */
 export function tirePackLabel(quantity: number): string {
   const qty = Math.max(0, Math.floor(Number(quantity) || 0));
-  if (qty === 1) return 'تکی';
   if (qty === 2) return 'جفت';
-  if (qty === 4) return 'دو جفت';
-  if (qty > 0 && qty % 4 === 0) return `${qty / 4}× دو جفت`;
+  if (qty === 4) return 'ست ۴ حلقه';
+  if (qty > 0 && qty % 4 === 0) return `${qty / 4}× ست ۴ حلقه`;
   if (qty > 0 && qty % 2 === 0) return `${qty / 2} جفت`;
+  if (qty === 1) return 'تکی (نامعتبر)';
   if (qty > 0) return `${qty} حلقه`;
   return '—';
 }

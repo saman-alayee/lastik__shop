@@ -134,7 +134,6 @@ useHead({ title: `جزئیات سفارش - ${SITE_NAME}` });
                 </span>
                 <span class="text-xs text-gray-400">
                   {{ tirePackDetail(item.quantity) }}
-                  · هر حلقه {{ formatPrice(item.price) }}
                 </span>
               </p>
               <p v-else class="text-xs text-gray-400 mt-0.5">

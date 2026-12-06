@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import type { ClothingMeta, Product, TireMeta } from '~/types';
-import { CONTACT_PHONE, STORE_HOURS, STORE_MODE } from '~/constants/site';
+import {
+  CONTACT_PHONE,
+  PRODUCT_WARRANTY_DURATION,
+  PRODUCT_WARRANTY_LABEL,
+  PRODUCT_WARRANTY_TEXT,
+  STORE_HOURS,
+  STORE_MODE,
+} from '~/constants/site';
 import { brandLogoPath } from '~/constants/brandLogos';
 import { formatTireSizeLabel, pairPrice, seasonLabel, setPrice, usageLabel } from '~/utils/tire';
 
@@ -94,32 +101,35 @@ const computedSetPrice = computed(() => {
 });
 
 const highlightChips = computed(() => {
+  const chips: string[] = [PRODUCT_WARRANTY_LABEL];
   const m = tireMeta.value;
-  if (!m) return [] as string[];
-  const chips: string[] = [];
-  if (m.season) chips.push(seasonLabel(m.season));
-  if (m.usageType) chips.push(usageLabel(m.usageType));
-  if (m.tubeless) chips.push('تیوبلس');
-  if (m.runFlat) chips.push('ران‌فلت');
-  if (m.year) chips.push(`تولید ${toPersianDigits(String(m.year))}`);
-  return chips.slice(0, 4);
+  if (m) {
+    if (m.season) chips.push(seasonLabel(m.season));
+    if (m.usageType) chips.push(usageLabel(m.usageType));
+    if (m.tubeless) chips.push('تیوبلس');
+    if (m.runFlat) chips.push('ران‌فلت');
+    if (m.year) chips.push(`تولید ${toPersianDigits(String(m.year))}`);
+  }
+  return chips.slice(0, 5);
 });
 
 const tireSpecRows = computed(() => {
-  const m = tireMeta.value;
-  if (!m) return [] as { label: string; value: string; dir?: 'ltr' }[];
   const rows: { label: string; value: string; dir?: 'ltr' }[] = [];
-  if (tireSizeDisplay.value) rows.push({ label: 'سایز', value: tireSizeDisplay.value, dir: 'ltr' });
-  if (m.brand) rows.push({ label: 'برند', value: m.brand });
-  if (m.country) rows.push({ label: 'کشور سازنده', value: m.country });
-  if (m.season) rows.push({ label: 'فصل', value: seasonLabel(m.season) });
-  if (m.usageType) rows.push({ label: 'کاربری', value: usageLabel(m.usageType) });
-  if (m.pattern) rows.push({ label: 'طرح آج', value: m.pattern });
-  if (m.loadIndex) rows.push({ label: 'شاخص بار', value: m.loadIndex, dir: 'ltr' });
-  if (m.speedIndex) rows.push({ label: 'شاخص سرعت', value: m.speedIndex, dir: 'ltr' });
-  if (m.year) rows.push({ label: 'سال تولید', value: toPersianDigits(String(m.year)) });
-  if (m.tubeless) rows.push({ label: 'تیوبلس', value: 'بله' });
-  if (m.runFlat) rows.push({ label: 'ران‌فلت', value: 'بله' });
+  const m = tireMeta.value;
+  if (m) {
+    if (tireSizeDisplay.value) rows.push({ label: 'سایز', value: tireSizeDisplay.value, dir: 'ltr' });
+    if (m.brand) rows.push({ label: 'برند', value: m.brand });
+    if (m.country) rows.push({ label: 'کشور سازنده', value: m.country });
+    if (m.season) rows.push({ label: 'فصل', value: seasonLabel(m.season) });
+    if (m.usageType) rows.push({ label: 'کاربری', value: usageLabel(m.usageType) });
+    if (m.pattern) rows.push({ label: 'طرح آج', value: m.pattern });
+    if (m.loadIndex) rows.push({ label: 'شاخص بار', value: m.loadIndex, dir: 'ltr' });
+    if (m.speedIndex) rows.push({ label: 'شاخص سرعت', value: m.speedIndex, dir: 'ltr' });
+    if (m.year) rows.push({ label: 'سال تولید', value: toPersianDigits(String(m.year)) });
+    if (m.tubeless) rows.push({ label: 'تیوبلس', value: 'بله' });
+    if (m.runFlat) rows.push({ label: 'ران‌فلت', value: 'بله' });
+  }
+  rows.push({ label: 'گارانتی', value: PRODUCT_WARRANTY_TEXT });
   return rows;
 });
 
@@ -186,14 +196,18 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
 
     <div class="pd-specs__buy">
       <div class="pd-specs__price-block">
-        <div class="pd-specs__price-main">
-          <p class="pd-specs__price">{{ formatPrice(product.effectivePrice) }}</p>
-          <span class="pd-specs__unit">{{ isTireStore ? 'هر حلقه' : '' }}</span>
-        </div>
-        <div v-if="product.discountPrice" class="pd-specs__price-old">
-          <span class="line-through opacity-60">{{ formatPrice(product.price) }}</span>
-          <span v-if="discountPercent" class="pd-specs__discount">٪{{ toPersianDigits(String(discountPercent)) }}</span>
-        </div>
+        <template v-if="!isTireStore">
+          <div class="pd-specs__price-main">
+            <p class="pd-specs__price">{{ formatPrice(product.effectivePrice) }}</p>
+          </div>
+          <div v-if="product.discountPrice" class="pd-specs__price-old">
+            <span class="line-through opacity-60">{{ formatPrice(product.price) }}</span>
+            <span v-if="discountPercent" class="pd-specs__discount">٪{{ toPersianDigits(String(discountPercent)) }}</span>
+          </div>
+        </template>
+        <p v-else-if="isTireStore && canPurchase" class="pd-specs__pack-intro">
+          قیمت فقط به‌صورت جفت یا ست ۴ حلقه
+        </p>
         <p class="pd-specs__stock" :data-tone="stockTone">
           <span class="pd-specs__stock-dot" aria-hidden="true" />
           {{ stockText }}
@@ -207,7 +221,7 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
           :disabled="adding"
           @click="emit('addToCartQty', 2)"
         >
-          <span class="pd-pack__label">جفت</span>
+          <span class="pd-pack__label">جفت (۲ حلقه)</span>
           <span class="pd-pack__price">{{ formatPrice(computedPairPrice) }}</span>
         </button>
         <button
@@ -228,7 +242,7 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
           class="pd-cta"
           :class="{ 'is-success': justAdded }"
           :disabled="!canPurchase || adding"
-          @click="emit('addToCart')"
+          @click="isTireStore ? emit('addToCartQty', 2) : emit('addToCart')"
         >
           <AppIcon v-if="justAdded" name="lucide:check" size="sm" />
           <AppIcon v-else-if="!adding" name="lucide:shopping-cart" size="sm" />
@@ -240,7 +254,7 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
                 : justAdded
                   ? 'به سبد اضافه شد'
                   : isTireStore
-                    ? 'افزودن یک حلقه'
+                    ? 'افزودن جفت به سبد'
                     : 'افزودن به سبد خرید'
           }}
         </button>
@@ -250,7 +264,7 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
             type="button"
             class="pd-qty__btn"
             aria-label="کم کردن"
-            @click="quantity <= 1 ? emit('removeFromCart') : emit('decreaseQty')"
+            @click="quantity <= (isTireStore ? 2 : 1) ? emit('removeFromCart') : emit('decreaseQty')"
           >
             <AppIcon name="lucide:minus" size="sm" />
           </button>
@@ -260,6 +274,9 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
           </button>
         </div>
       </div>
+      <p v-if="isTireStore && canPurchase" class="pd-specs__hint">
+        فروش فقط به‌صورت جفت (۲ حلقه) یا ست ۴ حلقه — فروش تکی نداریم.
+      </p>
 
       <p v-if="isDemoProduct" class="pd-specs__hint">این کالا فقط برای پیش‌نمایش است.</p>
       <p v-else-if="!inStockDisplay && quantity === 0 && !holdLocked" class="pd-specs__hint">
@@ -287,6 +304,16 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
       </label>
     </div>
 
+    <div class="pd-warranty">
+      <span class="pd-warranty__icon" aria-hidden="true">
+        <AppIcon name="lucide:shield-check" size="sm" />
+      </span>
+      <div class="pd-warranty__copy">
+        <strong>{{ PRODUCT_WARRANTY_LABEL }}</strong>
+        <span>{{ PRODUCT_WARRANTY_DURATION }}</span>
+      </div>
+    </div>
+
     <div v-if="tireSpecRows.length" class="pd-specs__table-wrap">
       <h2 class="pd-specs__section-title">مشخصات فنی</h2>
       <dl class="pd-specs__table">
@@ -300,7 +327,7 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
     <div class="pd-trust">
       <div class="pd-trust__item">
         <AppIcon name="lucide:shield-check" size="sm" />
-        <span>ضمانت اصالت کالا</span>
+        <span>{{ PRODUCT_WARRANTY_TEXT }}</span>
       </div>
       <div class="pd-trust__item">
         <AppIcon name="lucide:truck" size="sm" />
@@ -454,6 +481,13 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
   font-size: 0.75rem;
   font-weight: 600;
   color: rgb(100 116 139);
+}
+
+.pd-specs__pack-intro {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: rgb(127 29 29);
 }
 
 .pd-specs__price-old {
@@ -648,6 +682,47 @@ function share(kind: 'whatsapp' | 'telegram' | 'twitter' | 'facebook') {
 .pd-specs__row dd {
   font-weight: 700;
   color: rgb(15 23 42);
+}
+
+.pd-warranty {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid rgb(254 202 202);
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgb(254 242 242), rgb(255 255 255));
+  padding: 0.85rem 1rem;
+}
+
+.pd-warranty__icon {
+  display: inline-flex;
+  height: 2.35rem;
+  width: 2.35rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(254 226 226);
+  color: rgb(185 28 28);
+}
+
+.pd-warranty__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.pd-warranty__copy strong {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: rgb(127 29 29);
+}
+
+.pd-warranty__copy span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgb(100 116 139);
 }
 
 .pd-trust {

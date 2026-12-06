@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Product } from '~/types';
 import { brandLogoPath } from '~/constants/brandLogos';
-import { STORE_MODE } from '~/constants/site';
+import { PRODUCT_WARRANTY_TEXT, STORE_MODE } from '~/constants/site';
 import { parseClothingMeta } from '~/utils/clothing';
 import {
   formatTireSizeLabel,
@@ -148,22 +148,25 @@ async function handleFavorite(event: Event) {
 async function handleAdd(event?: Event) {
   event?.preventDefault();
   event?.stopPropagation();
-  await cartStore.addItem(props.product.id);
+  // Tire store: default add is one pair (2 rings).
+  await cartStore.addItem(props.product.id, isTireStore ? 2 : 1);
 }
 
 async function handleIncrease(event: Event) {
   event.preventDefault();
   event.stopPropagation();
-  await cartStore.updateQuantity(props.product.id, quantity.value + 1);
+  const step = isTireStore ? 2 : 1;
+  await cartStore.updateQuantity(props.product.id, quantity.value + step);
 }
 
 async function handleDecrease(event: Event) {
   event.preventDefault();
   event.stopPropagation();
-  if (quantity.value <= 1) {
+  const step = isTireStore ? 2 : 1;
+  if (quantity.value <= step) {
     await cartStore.removeItem(props.product.id);
   } else {
-    await cartStore.updateQuantity(props.product.id, quantity.value - 1);
+    await cartStore.updateQuantity(props.product.id, quantity.value - step);
   }
 }
 </script>
@@ -229,6 +232,7 @@ async function handleDecrease(event: Event) {
     <div class="tire-card__body">
       <div class="tire-card__meta">
         <span v-if="tireBrand" class="tire-card__chip">{{ tireBrand }}</span>
+        <span v-if="isTireStore" class="tire-card__chip tire-card__chip--warranty">گارانتی ۵ ساله</span>
         <span
           v-if="tireSeason && tireSeason !== '—'"
           class="tire-card__chip tire-card__chip--soft"
@@ -254,6 +258,10 @@ async function handleDecrease(event: Event) {
       <p v-if="!isCompact && tireLoadSpeed" class="tire-card__spec" dir="ltr">
         LI / SI · {{ tireLoadSpeed }}
       </p>
+      <p v-if="isTireStore && !isCompact" class="tire-card__warranty">
+        <AppIcon name="lucide:shield-check" size="sm" />
+        <span>{{ PRODUCT_WARRANTY_TEXT }}</span>
+      </p>
 
       <div class="tire-card__footer">
         <div class="tire-card__price-block">
@@ -261,18 +269,11 @@ async function handleDecrease(event: Event) {
             {{ stockLabel }}
           </p>
           <template v-else>
-            <p v-if="product.discountPrice" class="tire-card__old-price">
-              {{ formatPriceCompact(product.price) }}
-            </p>
             <p class="tire-card__price">
-              {{ formatPriceCompact(product.effectivePrice) }}
+              {{ formatPriceCompact(tirePairPrice) }}
               <span>تومان</span>
             </p>
-            <p v-if="!isCompact" class="tire-card__pair">
-              جفت
-              <strong>{{ formatPriceCompact(tirePairPrice) }}</strong>
-              تومان
-            </p>
+            <p class="tire-card__pair-label">قیمت جفت</p>
           </template>
         </div>
 
@@ -282,12 +283,12 @@ async function handleDecrease(event: Event) {
               type="button"
               class="tire-card__add"
               :disabled="isAdding"
-              :aria-label="'افزودن به سبد'"
+              :aria-label="'افزودن جفت به سبد'"
               @click="handleAdd"
             >
               <AppIcon v-if="!isAdding" name="lucide:plus" size="sm" />
               <AppIcon v-else name="lucide:loader-2" size="sm" class="animate-spin" />
-              <span v-if="!isCompact">افزودن</span>
+              <span v-if="!isCompact">جفت</span>
             </button>
           </template>
           <div v-else class="tire-card__qty">
@@ -389,6 +390,12 @@ async function handleDecrease(event: Event) {
       <p v-if="outOfStock" class="product-card-oos" :class="holdLocked ? 'product-card-oos--held' : ''">
         {{ stockLabel }}
       </p>
+      <div v-else-if="isTireStore" class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+        <span class="price-text text-[0.9375rem] font-semibold leading-none tracking-tight text-primary-900 md:text-base">
+          {{ formatPriceCompact(tirePairPrice) }}
+        </span>
+        <span class="text-[0.6875rem] font-normal leading-none text-primary-500">تومان · جفت</span>
+      </div>
       <div v-else class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
         <span
           v-if="product.discountPrice"
@@ -490,6 +497,19 @@ async function handleDecrease(event: Event) {
           <p v-if="outOfStock" class="product-card-oos" :class="holdLocked ? 'product-card-oos--held' : ''">
             {{ stockLabel }}
           </p>
+          <template v-else-if="isTireStore">
+            <p
+              :class="[
+                'price-text font-bold leading-tight text-gray-900',
+                isCompact ? 'text-[11px]' : 'text-base',
+              ]"
+            >
+              {{ formatPriceCompact(tirePairPrice) }}
+              <span :class="isCompact ? 'text-[9px] font-medium text-gray-500' : 'text-[11px] font-medium text-gray-500'">
+                تومان · جفت
+              </span>
+            </p>
+          </template>
           <template v-else>
             <p
               v-if="product.discountPrice"
@@ -707,6 +727,11 @@ async function handleDecrease(event: Event) {
   line-height: 1.3;
 }
 
+.tire-card__chip--warranty {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 .tire-card__chip--soft {
   background: #f1f5f9;
   color: #475569;
@@ -729,6 +754,22 @@ async function handleDecrease(event: Event) {
   color: #b91c1c;
 }
 
+.tire-card__warranty {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #b91c1c;
+}
+
+.tire-card__warranty :deep(svg) {
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+}
+
 .tire-card__spec {
   margin: 0;
   font-size: 0.7rem;
@@ -743,14 +784,6 @@ async function handleDecrease(event: Event) {
   justify-content: space-between;
   gap: 0.6rem;
   padding-top: 0.35rem;
-}
-
-.tire-card__old-price {
-  margin: 0;
-  font-size: 0.72rem;
-  color: #94a3b8;
-  text-decoration: line-through;
-  line-height: 1.2;
 }
 
 .tire-card__price {
@@ -768,15 +801,11 @@ async function handleDecrease(event: Event) {
   color: #64748b;
 }
 
-.tire-card__pair {
-  margin: 0.2rem 0 0;
+.tire-card__pair-label {
+  margin: 0.15rem 0 0;
   font-size: 0.7rem;
-  color: #64748b;
-}
-
-.tire-card__pair strong {
+  font-weight: 700;
   color: #b91c1c;
-  font-weight: 800;
 }
 
 .tire-card__add {
