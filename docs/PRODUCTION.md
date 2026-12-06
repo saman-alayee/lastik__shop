@@ -70,7 +70,7 @@ pm2 save
 - `/api` و `/uploads` → `http://127.0.0.1:3001`
 - HTTPS با Certbot
 
-نمونه در `deploy/vps/nginx-kiaakala.conf` موجود است؛ دامنه و مسیرها را با پروژه فعلی هماهنگ کنید.
+نمونه در `deploy/vps/nginx-rubberbazar.conf` موجود است.
 
 ### ۶) امنیت
 - `.env` را در گیت commit نکنید

@@ -46,11 +46,16 @@ frontend/.env
 # Keep SSL keys ignored below.
 
 # Deploy temp artifacts / staged builds (large + may contain secrets)
-deploy/api-temp/dist/
-deploy/api-temp/node_modules/
+deploy/api-temp/
 deploy/release/
 tmp/
 tmp_*.py
+
+# Scratch / candidate media (never commit)
+**/_raw_*/
+**/_raw_*.*
+**/*_pdf_page*.png
+backend/scripts/*.png
 
 # Imported / uploaded media (local only)
 backend/uploads/wc/
